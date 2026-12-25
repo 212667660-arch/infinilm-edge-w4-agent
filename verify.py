@@ -13,6 +13,7 @@ import edge_w4_arrivals as arrivals
 import edge_w4_batch as batch
 import edge_w4_native_agent as native
 import edge_w4_paired as paired
+import edge_w4_prefill as prefill
 import edge_w4_resident as resident
 import edge_w4_text as text
 import edge_w4_two_layers as layers
@@ -223,10 +224,23 @@ def main():
         for name, item in result['results'].items():
             print(f"{result['scope'].split(';')[0]}, {name}: {item['decode_tokens']} decode tokens, "
                   f"{item['speedup']:.4f}x ({item['passing_pairs']}/9 pairs)")
-    result = arrivals.audit(arrivals.OUTPUT, arrivals.reference(config, evidence))
+    ref = arrivals.reference(config, evidence)
+    result = arrivals.audit(arrivals.OUTPUT, ref)
     require(result == read_json(arrivals.OUTPUT / 'result.json') and result['accepted'], 'staggered requests')
     for name, item in result['results'].items():
         print(f"Staggered {name}, prefill included: {item['speedup']:.4f}x, regressions: {item['regressions']}")
+    proposal = prefill.run(prefill.OUTPUT, ref)
+    require(proposal == read_json(prefill.OUTPUT / 'result.json') and proposal['passed'] == 14
+            and proposal['reason'] == 'correctness_failed' and not proposal['accepted']
+            and proposal['failed']['zh_4'] == proposal['failed']['en_4'] == ['state0'], 'layer 0 cache rejection')
+    print('Layer 0 prefill: block 8 rejected, 14/24 exact; two failures affected only the cache')
+    retry = prefill.run(prefill.RETRY, ref, retry=True)
+    require(retry == read_json(prefill.RETRY / 'result.json') and retry['block'] == 16
+            and retry['passed'] == 24 and not retry['failed'], 'prefill feedback and retry')
+    print('Layer 0 prefill: block 16, 24/24 exact, accepted:', retry['accepted'])
+    for name, row in retry['timing']['results'].items():
+        print(f"Prefill {name}: {row['speedup']:.4f}x, {row['passing_pairs']}/9 pairs, {row['reason']}, "
+              f"regressions: {row['regressions']}")
     print('PASS: offline evidence replay only. No full-model or contest-device performance claim.')
 
 

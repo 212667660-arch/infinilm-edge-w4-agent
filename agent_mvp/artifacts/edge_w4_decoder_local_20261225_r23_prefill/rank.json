@@ -1,0 +1,69 @@
+{
+  "request": {
+    "prompt": "Qwen W4 inference: batching two layers takes 3.467s and 3.948s including prefill. Optimize CPU layer 0 delta-rule prefill, now padded to 64. Prefix lengths 1,4,8,15,22. Use the chosen block only when the prefix fits, else keep 64. Layer 1 block 8 changed state, 16 and 32 passed. Need bitwise equal outputs and caches, then minimize time. Pick a layer 0 trial: B:8 C:16 D:32. Reply with one letter only.",
+    "choices": [
+      "B",
+      "C",
+      "D"
+    ]
+  },
+  "control": {
+    "A": 20.125,
+    "B": 22.125,
+    "C": 19.375,
+    "D": 18.0
+  },
+  "logits": {
+    "B": 21.875,
+    "C": 21.25,
+    "D": 20.5
+  },
+  "token_ids": {
+    "A": [
+      32
+    ],
+    "B": [
+      33
+    ],
+    "C": [
+      34
+    ],
+    "D": [
+      35
+    ]
+  },
+  "info": {
+    "parameters": 26895998464,
+    "layers": 64,
+    "quantized": 346,
+    "dense": 505,
+    "revision": "687c9f992120467f0b0a1b026697b3588921eee0",
+    "device": "cpu",
+    "torch": "2.10.0+metax3.8.4.1",
+    "transformers": "5.17.0",
+    "sha256": {
+      "model-00002-of-00003.safetensors": "ae2e138d63147c0851adc22666cc559e80d822258e2374783d30a1dc22110382",
+      "model-00001-of-00003.safetensors": "6eac211c0dae8bbf023e6cd903b5b5bce34add7d6abd19367f90c95ba2a4758a"
+    },
+    "verify_s": 25.83329985011369,
+    "load_s": 1.3136716019362211
+  },
+  "input_lengths": [
+    49,
+    144
+  ],
+  "response": "B",
+  "top_ids": [
+    33,
+    33
+  ],
+  "elapsed_s": 155.85804741922766,
+  "sources": {
+    "layer_proposal.py": "ad273fc780b0649a04db21e0a89b09158ec79253fed350a9e5579993be739727",
+    "c500_text.py": "cf4bfa0a1a76cdadd7f5d948b402ad6c1ac1ecbe0503cdedec698cbf54ca723a",
+    "qwen_w4.py": "0fa6d06fbc64cd9455cb299032b17f71d2208eb1d67535ef27a46f4fa60b5f3d",
+    "fetch_qwen38.py": "31b4fc6322471636a8e531df5e6518b9c1376617b87000541d49d25b7fdf040c"
+  },
+  "scope": "CPU constrained next-token rank, W4 expanded in BF16 blocks",
+  "native_w4": false
+}

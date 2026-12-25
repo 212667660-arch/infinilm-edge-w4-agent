@@ -1,0 +1,75 @@
+{
+  "letter": "B",
+  "block": 8,
+  "rank_sha256": "a27bb9449857e973957c2f3d893e4efbba63626c3ab2ba64e2d7d946118529e9",
+  "checks_sha256": "2060fa56ce2e5039ed898b9913025dcd667f5110a709601534598de7ebe94378",
+  "baseline_sha256": "edee1e7768121f698e43d8e70e833030a9fbc3d9056148dbbb9069df8987d0b4",
+  "passed": 14,
+  "failed": {
+    "zh_8": [
+      "first_sha256",
+      "sha256",
+      "state",
+      "gated",
+      "state0"
+    ],
+    "zh_4": [
+      "state0"
+    ],
+    "zh_7": [
+      "first_sha256",
+      "sha256",
+      "state",
+      "gated",
+      "state0"
+    ],
+    "en_8": [
+      "first_sha256",
+      "sha256",
+      "state",
+      "gated",
+      "state0"
+    ],
+    "en_4": [
+      "state0"
+    ],
+    "en_7": [
+      "first_sha256",
+      "sha256",
+      "state",
+      "gated",
+      "state0"
+    ],
+    "code_8": [
+      "first_sha256",
+      "sha256",
+      "state",
+      "gated",
+      "state0"
+    ],
+    "code_1": [
+      "first_sha256",
+      "sha256",
+      "state",
+      "gated"
+    ],
+    "code_4": [
+      "first_sha256",
+      "sha256",
+      "state",
+      "gated",
+      "state0"
+    ],
+    "code_7": [
+      "first_sha256",
+      "sha256",
+      "state",
+      "gated",
+      "state0"
+    ]
+  },
+  "accepted": false,
+  "full_model": false,
+  "contest_edge_verified": false,
+  "reason": "correctness_failed"
+}

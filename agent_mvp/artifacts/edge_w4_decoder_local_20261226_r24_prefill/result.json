@@ -1,0 +1,77 @@
+{
+  "letter": "C",
+  "block": 16,
+  "rank_sha256": "319395d0bdc9e9625d29f77512e3a8e5c8d41c760e58e22b02dd954442155a6d",
+  "checks_sha256": "a9de02a53dca46f52be14ca64bb3fe11ed67717c9c075a3c3f53492ea8182533",
+  "baseline_sha256": "edee1e7768121f698e43d8e70e833030a9fbc3d9056148dbbb9069df8987d0b4",
+  "passed": 24,
+  "failed": {},
+  "accepted": false,
+  "full_model": false,
+  "contest_edge_verified": false,
+  "timing": {
+    "scope": "Layers 0 and 1; fixed tick arrivals, prefill, cached decode, final state hashing; no load",
+    "samples_sha256": "1d79914837200ad147b5bd37f654a4c686a43c236069963f7c253ab0ef5338c8",
+    "min_gain": 0.03,
+    "results": {
+      "overlap": {
+        "ticks": 30,
+        "prefill_tokens": 13,
+        "decode_tokens": 64,
+        "median_us": {
+          "both": 3671613.9,
+          "prefill": 3749406.5
+        },
+        "request_median_us": {
+          "both": {
+            "zh_8": 2908440.2,
+            "en_1": 2933126.1,
+            "code_4": 2973645.6
+          },
+          "prefill": {
+            "zh_8": 2935199.8,
+            "en_1": 2965783.4,
+            "code_4": 3022269.7
+          }
+        },
+        "speedup": 0.9792520229534994,
+        "reason": "below_threshold",
+        "passing_pairs": 3,
+        "regressions": [],
+        "accepted": false
+      },
+      "churn": {
+        "ticks": 30,
+        "prefill_tokens": 49,
+        "decode_tokens": 50,
+        "median_us": {
+          "both": 4292772.8,
+          "prefill": 4112724.0
+        },
+        "request_median_us": {
+          "both": {
+            "en_8": 2374550.7,
+            "zh_4": 3628099.8,
+            "en_22": 819162.2,
+            "code_15": 1734408.8
+          },
+          "prefill": {
+            "en_8": 2398460.0,
+            "zh_4": 3549844.6,
+            "en_22": 835014.7,
+            "code_15": 1731469.1
+          }
+        },
+        "speedup": 1.0437784786919813,
+        "reason": "unstable",
+        "passing_pairs": 4,
+        "regressions": [],
+        "accepted": false
+      }
+    },
+    "accepted": false,
+    "full_model": false,
+    "contest_edge_verified": false
+  },
+  "reason": "timing_failed"
+}

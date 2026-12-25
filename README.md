@@ -81,6 +81,21 @@ python -m unittest discover -s agent_mvp -p "test_*.py"
 
 两组仍使用上述三条固定文本，分别试验不同前缀和到达顺序。7 次请求的完成耗时中位数均下降。任一请求中位数变慢超过 3%，即使整组更快也拒绝。运行 `python agent_mvp/edge_w4_arrivals.py` 可从 [调度表和逐轮计时](agent_mvp/artifacts/edge_w4_decoder_local_20261225_r22_arrivals/samples.json) 重算 [判决](agent_mvp/artifacts/edge_w4_decoder_local_20261225_r22_arrivals/result.json)。
 
+### 模型根据错峰结果选择第 0 层预填分块
+
+Qwen 根据上面两组实测耗时，从 8、16、32 中[选择分块 8](agent_mvp/artifacts/edge_w4_decoder_local_20261225_r23_prefill/rank.json)。前缀较长时仍使用 64。本机逐项比对两层输出、门控和最终缓存，24 种切分中仅 14 种完全一致。`zh_4`、`en_4` 的输出没有变化，但第 0 层缓存与原版不同，只检查输出会漏掉这两项。程序[拒绝这个候选](agent_mvp/artifacts/edge_w4_decoder_local_20261225_r23_prefill/result.json)，未测速。
+
+执行 `python agent_mvp/edge_w4_prefill.py` 可从[逐项摘要](agent_mvp/artifacts/edge_w4_decoder_local_20261225_r23_prefill/checks.json)重新判定。只有 24 项全部一致后，程序才比较新分块与原有两层合批方案的错峰耗时。
+
+程序把 10 项差异和其中两项仅缓存不一致的情况反馈给 Qwen，排除分块 8。模型在 16 和 32 之间[选择了 16](agent_mvp/artifacts/edge_w4_decoder_local_20261226_r24_prefill/rank.json)，[24 项全部一致](agent_mvp/artifacts/edge_w4_decoder_local_20261226_r24_prefill/checks.json)。下一步在同一个进程内交替测量，基线与候选都使用两层合批，只改变第 0 层短前缀预填分块。下表为本机整组耗时中位数。
+
+| 错峰请求 | 原方案 64 | 候选 16 | 耗时变化 | 达到 3% 速度增益 |
+| --- | ---: | ---: | ---: | ---: |
+| overlap，3 条 | 3.672 s | 3.749 s | 增加 2.12% | 3/9 轮 |
+| churn，4 条 | 4.293 s | 4.113 s | 减少 4.19% | 4/9 轮 |
+
+两组均未达到至少 6/9 轮的稳定性要求，因此保留 64。执行 `python agent_mvp/edge_w4_prefill.py --retry` 可核对反馈、模型打分、[逐轮计时](agent_mvp/artifacts/edge_w4_decoder_local_20261226_r24_prefill/timing/samples.json)和[最终判决](agent_mvp/artifacts/edge_w4_decoder_local_20261226_r24_prefill/result.json)。
+
 ## 代码与环境边界
 
 - 基于 [InfiniLM 固定版本](https://github.com/InfiniTensor/InfiniLM/tree/a9bb25572831ecc299b6f3c8af178f4e62970c8f)。[原生测试入口](native/) 调用 `W4Execution`，使用 NVIDIA Marlin。构建记录对应 RTX 4060 Laptop，单卡测试构建省略未调用的分布式入口。仓库中没有上游完整代码或预编译二进制。

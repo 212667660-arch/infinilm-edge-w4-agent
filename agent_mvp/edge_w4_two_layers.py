@@ -28,7 +28,7 @@ def load_first():
     return state, w
 
 
-def first(h, w, cache=None, *, batched=False):
+def first(h, w, cache=None, *, batched=False, block=64):
     if batched and (not isinstance(cache, list) or len(cache) != len(h) or not 1 <= len(h) <= 16
                     or h.shape != (len(h), 5120) or h.dtype != torch.bfloat16 or any(c is None for c in cache)):
         raise ValueError('Batched decode needs one existing cache per BF16 row')
@@ -39,7 +39,7 @@ def first(h, w, cache=None, *, batched=False):
         steps = [d.delta_step(x[i:i+1], qkv[i:i+1], z[i:i+1], w, c, 64, True) for i, c in enumerate(cache)]
         gated, cache = torch.cat([y for y, _ in steps]), [c for _, c in steps]
     else:
-        gated, cache = d.delta_step(x, qkv, z, w, cache, 64, True)
+        gated, cache = d.delta_step(x, qkv, z, w, cache, d.prefill_chunk(len(h), block), True)
     h = h + linear(gated, w['out_proj.weight'])
     x = d.rms(h, w['post_attention_layernorm.weight'])
     y = silu(linear(x, w['mlp.gate_proj.weight'])) * linear(x, w['mlp.up_proj.weight'])

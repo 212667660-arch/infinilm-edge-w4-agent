@@ -11,6 +11,36 @@ import edge_w4_decoder as decoder
 
 
 class DecoderReplayTest(unittest.TestCase):
+    def test_prefill_rejects_stale_feedback_changed_scores_and_missing_cache(self):
+        import edge_w4_prefill as p
+        ref = p.arrivals.reference(*p.text.setup())
+        retry = p.request(ref, retry=True)
+        self.assertEqual(retry['choices'], ['C', 'D'])
+        self.assertIn('10/24 mismatches', retry['prompt'])
+        self.assertIn('cache differed for zh_4, en_4', retry['prompt'])
+        with tempfile.TemporaryDirectory() as temp:
+            folder = Path(temp)
+            rank = p.read_json(p.OUTPUT / 'rank.json')
+            with self.assertRaisesRegex(ValueError, 'scoring request'):
+                p.verify_rank(rank, retry)
+            rank['logits']['C'] = 30
+            decoder.write_json(folder / 'rank.json', rank)
+            with self.assertRaisesRegex(ValueError, 'logit'):
+                p.run(folder, ref)
+            shutil.copyfile(p.OUTPUT / 'rank.json', folder / 'rank.json')
+            data = p.read_json(p.OUTPUT / 'checks.json')
+            del data['rows']['zh_4']['state0']
+            decoder.write_json(folder / 'checks.json', data)
+            with self.assertRaisesRegex(ValueError, 'incomplete checks'):
+                p.run(folder, ref)
+            retry_rank = p.read_json(p.RETRY / 'rank.json')
+            retry_rank['logits']['C'] += 1
+            self.assertEqual(p.verify_rank(retry_rank, retry), 'C')
+            decoder.write_json(folder / 'rank.json', retry_rank)
+            shutil.copyfile(p.RETRY / 'checks.json', folder / 'checks.json')
+            with self.assertRaisesRegex(ValueError, 'Wrong rank'):
+                p.run(folder, ref, retry=True)
+
     def test_staggered_requests_cannot_hide_a_regression_or_drop_a_frame(self):
         import edge_w4_arrivals as a
         ref = a.reference(*a.text.setup())
