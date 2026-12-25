@@ -1,0 +1,64 @@
+{
+  "scope": "Layers 0 and 1; fixed tick arrivals, prefill, cached decode, final state hashing; no load",
+  "samples_sha256": "bc66df14eb83baafa981411c7ec41a552b2db87744e84f9229c9dacd93b0ea5b",
+  "min_gain": 0.03,
+  "results": {
+    "overlap": {
+      "ticks": 30,
+      "prefill_tokens": 13,
+      "decode_tokens": 64,
+      "median_us": {
+        "serial": 3870936.6,
+        "both": 3467024.9
+      },
+      "request_median_us": {
+        "serial": {
+          "zh_8": 3150311.9,
+          "en_1": 3237814.7,
+          "code_4": 3204782.3
+        },
+        "both": {
+          "zh_8": 2766552.1,
+          "en_1": 2798002.6,
+          "code_4": 2823073.8
+        }
+      },
+      "speedup": 1.1165009515795516,
+      "reason": "accepted",
+      "passing_pairs": 8,
+      "regressions": [],
+      "accepted": true
+    },
+    "churn": {
+      "ticks": 30,
+      "prefill_tokens": 49,
+      "decode_tokens": 50,
+      "median_us": {
+        "serial": 4439112.8,
+        "both": 3947896.8
+      },
+      "request_median_us": {
+        "serial": {
+          "en_8": 2529755.6,
+          "zh_4": 3928168.1,
+          "en_22": 867827.6,
+          "code_15": 1796468.0
+        },
+        "both": {
+          "en_8": 2250576.4,
+          "zh_4": 3368403.6,
+          "en_22": 765298.1,
+          "code_15": 1624819.6
+        }
+      },
+      "speedup": 1.1244247316697842,
+      "reason": "accepted",
+      "passing_pairs": 9,
+      "regressions": [],
+      "accepted": true
+    }
+  },
+  "accepted": true,
+  "full_model": false,
+  "contest_edge_verified": false
+}

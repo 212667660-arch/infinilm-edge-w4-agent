@@ -9,6 +9,7 @@ from tempfile import TemporaryDirectory
 sys.path.insert(0, str(Path(__file__).resolve().parent / 'agent_mvp'))
 
 import edge_w4_agent as agent
+import edge_w4_arrivals as arrivals
 import edge_w4_batch as batch
 import edge_w4_native_agent as native
 import edge_w4_paired as paired
@@ -222,6 +223,10 @@ def main():
         for name, item in result['results'].items():
             print(f"{result['scope'].split(';')[0]}, {name}: {item['decode_tokens']} decode tokens, "
                   f"{item['speedup']:.4f}x ({item['passing_pairs']}/9 pairs)")
+    result = arrivals.audit(arrivals.OUTPUT, arrivals.reference(config, evidence))
+    require(result == read_json(arrivals.OUTPUT / 'result.json') and result['accepted'], 'staggered requests')
+    for name, item in result['results'].items():
+        print(f"Staggered {name}, prefill included: {item['speedup']:.4f}x, regressions: {item['regressions']}")
     print('PASS: offline evidence replay only. No full-model or contest-device performance claim.')
 
 

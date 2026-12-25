@@ -70,6 +70,17 @@ python -m unittest discover -s agent_mvp -p "test_*.py"
 
 单独重判可执行 `python agent_mvp/edge_w4_paired.py`、`python agent_mvp/edge_w4_batch.py`、`python agent_mvp/edge_w4_batch.py --two`。公开版根据已保存的摘要和逐轮计时做复核。重测合批需要另备真实权重切片、投影输入及本机常驻程序，在合批命令后追加 `--exe _review_build/w4_cuda/resident/test_w4_projection.exe --output 新目录`。
 
+### 错峰请求：从空缓存开始，计入预填
+
+[错峰测试](agent_mvp/edge_w4_arrivals.py) 按预定调度步加入请求。每条请求独立预填，之后只合批已就绪的单步解码。结束时校验并移除两层缓存。整组计时包含最终缓存摘要计算，不含模型加载、分词和最后拼接输出计算摘要的时间。请求完成时间从加入的调度步开始，到最后一步交付为止；到达间隔按步数固定，不模拟固定的每秒请求量。
+
+| 输入 | 逐路中位数 | 合批中位数 | 总耗时下降 | 达到 3% 速度增益 |
+| --- | ---: | ---: | ---: | ---: |
+| 3 条请求，13 个预填和 64 个增量 token | 3.871 s | 3.467 s | 10.43% | 8/9 轮 |
+| 4 条请求，含 1 条仅预填，49 个预填和 50 个增量 token | 4.439 s | 3.948 s | 11.07% | 9/9 轮 |
+
+两组仍使用上述三条固定文本，分别试验不同前缀和到达顺序。7 次请求的完成耗时中位数均下降。任一请求中位数变慢超过 3%，即使整组更快也拒绝。运行 `python agent_mvp/edge_w4_arrivals.py` 可从 [调度表和逐轮计时](agent_mvp/artifacts/edge_w4_decoder_local_20261225_r22_arrivals/samples.json) 重算 [判决](agent_mvp/artifacts/edge_w4_decoder_local_20261225_r22_arrivals/result.json)。
+
 ## 代码与环境边界
 
 - 基于 [InfiniLM 固定版本](https://github.com/InfiniTensor/InfiniLM/tree/a9bb25572831ecc299b6f3c8af178f4e62970c8f)。[原生测试入口](native/) 调用 `W4Execution`，使用 NVIDIA Marlin。构建记录对应 RTX 4060 Laptop，单卡测试构建省略未调用的分布式入口。仓库中没有上游完整代码或预编译二进制。

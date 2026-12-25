@@ -27,19 +27,25 @@ def signature(value):
     return sha256(json.dumps(value, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
 
 
+def stream_inputs(keys, embeddings=None):
+    jobs, targets = {}, {}
+    for key in keys:
+        p = int(key.split('_')[1])
+        row = read_json(layers.STREAM / f'{key}.json')
+        ids = row.pop('ids')
+        targets[key] = row
+        # Offline replay only needs frame counts, never the embedding weights.
+        jobs[key] = range(len(ids) - p + 1) if embeddings is None else torch.stack(
+            [embeddings[f'token.{t}'] for t in ids]).split([p] + [1] * (len(ids) - p))
+    return jobs, targets
+
+
 def inputs(workload, embeddings=None):
     """Use stored layer-0 outputs, including the incremental layer-0 path for three distinct texts."""
-    jobs, targets = {}, {}
     if workload in PREFIXES:
-        for label, p in zip(('zh', 'en', 'code'), PREFIXES[workload]):
-            key = f'{label}_{p}'
-            row = read_json(layers.STREAM / f'{key}.json')
-            ids = row.pop('ids')
-            targets[key] = row
-            # Offline replay only needs frame counts, never the embedding weights.
-            jobs[key] = range(len(ids) - p + 1) if embeddings is None else torch.stack(
-                [embeddings[f'token.{t}'] for t in ids]).split([p] + [1] * (len(ids) - p))
-        return jobs, targets
+        keys = [f'{label}_{p}' for label, p in zip(('zh', 'en', 'code'), PREFIXES[workload])]
+        return stream_inputs(keys, embeddings)
+    jobs, targets = {}, {}
     with zipfile.ZipFile(text.CPU) as archive:
         for label, pre in [('zh', 1), ('en', 4), ('code', 7)]:
             sequence = d.bf16(archive.read(label + '_input.bf16'), 5120)
@@ -71,11 +77,38 @@ def order(i, two):
     return sides[j:] + sides[:j]
 
 
+def advance(live, frames, caches, w, config, side, w0=None, caches0=None):
+    """Decode one tick; mutate only the caller's per-request cache maps."""
+    if (not 1 <= len(frames) <= LIMIT or side not in (*MODES, 'both')
+            or any(x.shape != (1, 5120) or x.dtype != torch.bfloat16 or caches.get(k) is None
+                   or (w0 is not None and (caches0 is None or caches0.get(k) is None))
+                   for k, x in frames.items())):
+        raise ValueError('Unexpected decode group or policy')
+    if w0 is not None:
+        if side == 'both' and len(frames) > 1:
+            h, states = layers.first(torch.cat(list(frames.values())), w0,
+                                     [caches0[k] for k in frames], batched=True)
+            frames = dict(zip(frames, h.split(1)))
+        else:
+            rows, states = zip(*(layers.first(x, w0, caches0[k]) for k, x in frames.items()))
+            frames = dict(zip(frames, rows))
+    batch = {k: (h, caches[k]) for k, h in frames.items()}
+    if side != 'serial' and len(batch) > 1:
+        result = d.batch_step(live, batch, w)
+    else:
+        result = {k: d.step(live, x, w, config, c) for k, (x, c) in batch.items()}
+    if w0 is not None:
+        caches0.update(zip(frames, states))
+    caches.update((k, c) for k, (_, c, _) in result.items())
+    return frames, result
+
+
 @torch.inference_mode()
 def run(live, w, config, jobs, initial, ticks, side, w0=None, initial0=None):
     caches = {k: row[1] for k, row in initial.items()}
     ys = {k: [row[0]] for k, row in initial.items()}
     gates = {k: [row[2]] for k, row in initial.items()}
+    caches0 = None
     if w0 is not None:
         xs = {k: [row[0]] for k, row in initial0.items()}
         caches0 = {k: row[1] for k, row in initial0.items()}
@@ -84,28 +117,13 @@ def run(live, w, config, jobs, initial, ticks, side, w0=None, initial0=None):
     for i, keys in enumerate(ticks, 1):
         for offset in range(0, len(keys), width):
             active = keys[offset:offset+width]
-            if w0 is None:
-                batch = {k: (jobs[k][i], caches[k]) for k in active}
-            else:
-                if side == 'both' and len(active) > 1:
-                    h, states = layers.first(torch.cat([jobs[k][i] for k in active]), w0,
-                                             [caches0[k] for k in active], batched=True)
-                    for k, x, state in zip(active, h.split(1), states):
-                        xs[k].append(x)
-                        caches0[k] = state
-                else:
-                    for k in active:
-                        x, caches0[k] = layers.first(jobs[k][i], w0, caches0[k])
-                        xs[k].append(x)
-                batch = {k: (xs[k][-1], caches[k]) for k in active}
-            if side != 'serial' and len(batch) > 1:
-                result = d.batch_step(live, batch, w)
-            else:
-                result = {k: d.step(live, x, w, config, c) for k, (x, c) in batch.items()}
-            for k, (y, cache, gate) in result.items():
+            frames = {k: jobs[k][i] for k in active}
+            xs1, result = advance(live, frames, caches, w, config, side, w0, caches0)
+            for k, (y, _, gate) in result.items():
+                if w0 is not None:
+                    xs[k].append(xs1[k])
                 ys[k].append(y)
                 gates[k].append(gate)
-                caches[k] = cache
     us = (perf_counter_ns() - start) / 1000
     records = {k: dict(sha256=sha256(d.probe.raw(torch.cat(ys[k]))).hexdigest(),
                        gated=d.signatures([gates[k]]), state=d.signatures([caches[k]])) for k in jobs}

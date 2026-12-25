@@ -11,6 +11,25 @@ import edge_w4_decoder as decoder
 
 
 class DecoderReplayTest(unittest.TestCase):
+    def test_staggered_requests_cannot_hide_a_regression_or_drop_a_frame(self):
+        import edge_w4_arrivals as a
+        ref = a.reference(*a.text.setup())
+        with tempfile.TemporaryDirectory() as temp:
+            folder = Path(temp)
+            data = a.read_json(a.OUTPUT / 'samples.json')
+            group = data['groups']['churn']
+            for trial in group['trials']:
+                if trial['side'] == 'both':
+                    trial['request_us']['en_22'] = trial['us'] * .9
+            decoder.write_json(folder / 'samples.json', data)
+            result = a.audit(folder, ref)
+            self.assertFalse(result['accepted'])
+            self.assertIn('en_22', result['results']['churn']['regressions'])
+            group['ticks'][7].pop('en_22')
+            decoder.write_json(folder / 'samples.json', data)
+            with self.assertRaisesRegex(ValueError, 'arrival'):
+                a.audit(folder, ref)
+
     def test_batch_replay_requires_complete_order_and_matching_caches(self):
         import edge_w4_batch as b
         config, evidence = b.text.setup()
