@@ -1,0 +1,209 @@
+{
+  "device": "NVIDIA GeForce RTX 4060 Laptop GPU, 621.01",
+  "build": {
+    "test_w4_projection.exe": "29559ca6c24fc78356321edc8797ed2156428f1b5f3fc56eae340da15de7e421",
+    "infiniops.dll": "95a17b0699bea4b96400318d72153ce2b372b18c34da12a6e20b0263d8b042a8",
+    "infinirt.dll": "04ac81ccdf9475e2309896181337f98c0d01a9f1050edbc3f89055e8ac4da17d"
+  },
+  "threads": 2,
+  "torch": "2.8.0+cpu",
+  "transformers": "4.57.6",
+  "config": [
+    16,
+    true
+  ],
+  "max_batch": 16,
+  "warmup": 1,
+  "groups": {
+    "three": {
+      "order_sha256": "6fc70695bb6c273e8612b1f3c35634f27d56fd6a3375b4d7648abf1fb19487e8",
+      "trials": [
+        {
+          "side": "serial",
+          "us": 338751.4,
+          "output_sha256": "f504b61b62fc9953c73fcb675a44fe475fbba813ecb8df37c2b99710f1927a8c"
+        },
+        {
+          "side": "batched",
+          "us": 251868.2,
+          "output_sha256": "f504b61b62fc9953c73fcb675a44fe475fbba813ecb8df37c2b99710f1927a8c"
+        },
+        {
+          "side": "batched",
+          "us": 255348.4,
+          "output_sha256": "f504b61b62fc9953c73fcb675a44fe475fbba813ecb8df37c2b99710f1927a8c"
+        },
+        {
+          "side": "serial",
+          "us": 325563.5,
+          "output_sha256": "f504b61b62fc9953c73fcb675a44fe475fbba813ecb8df37c2b99710f1927a8c"
+        },
+        {
+          "side": "serial",
+          "us": 303934.3,
+          "output_sha256": "f504b61b62fc9953c73fcb675a44fe475fbba813ecb8df37c2b99710f1927a8c"
+        },
+        {
+          "side": "batched",
+          "us": 236600.2,
+          "output_sha256": "f504b61b62fc9953c73fcb675a44fe475fbba813ecb8df37c2b99710f1927a8c"
+        },
+        {
+          "side": "batched",
+          "us": 234752.0,
+          "output_sha256": "f504b61b62fc9953c73fcb675a44fe475fbba813ecb8df37c2b99710f1927a8c"
+        },
+        {
+          "side": "serial",
+          "us": 318322.0,
+          "output_sha256": "f504b61b62fc9953c73fcb675a44fe475fbba813ecb8df37c2b99710f1927a8c"
+        },
+        {
+          "side": "serial",
+          "us": 355442.2,
+          "output_sha256": "f504b61b62fc9953c73fcb675a44fe475fbba813ecb8df37c2b99710f1927a8c"
+        },
+        {
+          "side": "batched",
+          "us": 262541.6,
+          "output_sha256": "f504b61b62fc9953c73fcb675a44fe475fbba813ecb8df37c2b99710f1927a8c"
+        },
+        {
+          "side": "batched",
+          "us": 268409.0,
+          "output_sha256": "f504b61b62fc9953c73fcb675a44fe475fbba813ecb8df37c2b99710f1927a8c"
+        },
+        {
+          "side": "serial",
+          "us": 351154.2,
+          "output_sha256": "f504b61b62fc9953c73fcb675a44fe475fbba813ecb8df37c2b99710f1927a8c"
+        },
+        {
+          "side": "serial",
+          "us": 357246.8,
+          "output_sha256": "f504b61b62fc9953c73fcb675a44fe475fbba813ecb8df37c2b99710f1927a8c"
+        },
+        {
+          "side": "batched",
+          "us": 273222.5,
+          "output_sha256": "f504b61b62fc9953c73fcb675a44fe475fbba813ecb8df37c2b99710f1927a8c"
+        },
+        {
+          "side": "batched",
+          "us": 260807.4,
+          "output_sha256": "f504b61b62fc9953c73fcb675a44fe475fbba813ecb8df37c2b99710f1927a8c"
+        },
+        {
+          "side": "serial",
+          "us": 365780.9,
+          "output_sha256": "f504b61b62fc9953c73fcb675a44fe475fbba813ecb8df37c2b99710f1927a8c"
+        },
+        {
+          "side": "serial",
+          "us": 396712.8,
+          "output_sha256": "f504b61b62fc9953c73fcb675a44fe475fbba813ecb8df37c2b99710f1927a8c"
+        },
+        {
+          "side": "batched",
+          "us": 261293.9,
+          "output_sha256": "f504b61b62fc9953c73fcb675a44fe475fbba813ecb8df37c2b99710f1927a8c"
+        }
+      ]
+    },
+    "all": {
+      "order_sha256": "c6202b6a2838009a81af78ecc8bb00dd0f1bf4ef3cabb5317f1427111ed90552",
+      "trials": [
+        {
+          "side": "serial",
+          "us": 1890598.9,
+          "output_sha256": "2491d91de05a0d3f20b3c1989113b8dc1f163f7f49d22c3b9ec019bed30a1f0d"
+        },
+        {
+          "side": "batched",
+          "us": 1089709.6,
+          "output_sha256": "2491d91de05a0d3f20b3c1989113b8dc1f163f7f49d22c3b9ec019bed30a1f0d"
+        },
+        {
+          "side": "batched",
+          "us": 1084477.4,
+          "output_sha256": "2491d91de05a0d3f20b3c1989113b8dc1f163f7f49d22c3b9ec019bed30a1f0d"
+        },
+        {
+          "side": "serial",
+          "us": 1922622.4,
+          "output_sha256": "2491d91de05a0d3f20b3c1989113b8dc1f163f7f49d22c3b9ec019bed30a1f0d"
+        },
+        {
+          "side": "serial",
+          "us": 1979653.3,
+          "output_sha256": "2491d91de05a0d3f20b3c1989113b8dc1f163f7f49d22c3b9ec019bed30a1f0d"
+        },
+        {
+          "side": "batched",
+          "us": 1084683.3,
+          "output_sha256": "2491d91de05a0d3f20b3c1989113b8dc1f163f7f49d22c3b9ec019bed30a1f0d"
+        },
+        {
+          "side": "batched",
+          "us": 1078893.0,
+          "output_sha256": "2491d91de05a0d3f20b3c1989113b8dc1f163f7f49d22c3b9ec019bed30a1f0d"
+        },
+        {
+          "side": "serial",
+          "us": 1914599.2,
+          "output_sha256": "2491d91de05a0d3f20b3c1989113b8dc1f163f7f49d22c3b9ec019bed30a1f0d"
+        },
+        {
+          "side": "serial",
+          "us": 1956832.0,
+          "output_sha256": "2491d91de05a0d3f20b3c1989113b8dc1f163f7f49d22c3b9ec019bed30a1f0d"
+        },
+        {
+          "side": "batched",
+          "us": 1082016.3,
+          "output_sha256": "2491d91de05a0d3f20b3c1989113b8dc1f163f7f49d22c3b9ec019bed30a1f0d"
+        },
+        {
+          "side": "batched",
+          "us": 1089579.1,
+          "output_sha256": "2491d91de05a0d3f20b3c1989113b8dc1f163f7f49d22c3b9ec019bed30a1f0d"
+        },
+        {
+          "side": "serial",
+          "us": 1912575.1,
+          "output_sha256": "2491d91de05a0d3f20b3c1989113b8dc1f163f7f49d22c3b9ec019bed30a1f0d"
+        },
+        {
+          "side": "serial",
+          "us": 1878696.7,
+          "output_sha256": "2491d91de05a0d3f20b3c1989113b8dc1f163f7f49d22c3b9ec019bed30a1f0d"
+        },
+        {
+          "side": "batched",
+          "us": 1089619.2,
+          "output_sha256": "2491d91de05a0d3f20b3c1989113b8dc1f163f7f49d22c3b9ec019bed30a1f0d"
+        },
+        {
+          "side": "batched",
+          "us": 1084798.4,
+          "output_sha256": "2491d91de05a0d3f20b3c1989113b8dc1f163f7f49d22c3b9ec019bed30a1f0d"
+        },
+        {
+          "side": "serial",
+          "us": 1960892.3,
+          "output_sha256": "2491d91de05a0d3f20b3c1989113b8dc1f163f7f49d22c3b9ec019bed30a1f0d"
+        },
+        {
+          "side": "serial",
+          "us": 1888588.4,
+          "output_sha256": "2491d91de05a0d3f20b3c1989113b8dc1f163f7f49d22c3b9ec019bed30a1f0d"
+        },
+        {
+          "side": "batched",
+          "us": 1089161.0,
+          "output_sha256": "2491d91de05a0d3f20b3c1989113b8dc1f163f7f49d22c3b9ec019bed30a1f0d"
+        }
+      ]
+    }
+  }
+}

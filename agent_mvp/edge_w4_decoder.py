@@ -250,6 +250,25 @@ def step(exe, hidden, w, config, cache=None):
 
 
 @torch.inference_mode()
+def batch_step(exe, requests, w):
+    """One new token per active request. Only the stateless projections share rows."""
+    if not 1 <= len(requests) <= 16:
+        raise ValueError("Expected 1 to 16 independent decode requests")
+    if any(h.shape != (1, 5120) or h.dtype != torch.bfloat16 or cache is None
+           for h, cache in requests.values()):
+        raise ValueError("Each request needs one BF16 token and a previous cache")
+    hidden = torch.cat([h for h, _ in requests.values()])
+    (x, qkv, z, _), = project_inputs(exe, [hidden], w)
+    outputs, states = [], []
+    for i, (_, cache) in enumerate(requests.values()):
+        gate, state = delta_step(x[i:i+1], qkv[i:i+1], z[i:i+1], w, cache, conv4=True)
+        outputs.append(gate)
+        states.append(state)
+    y, = finish_layer(exe, [hidden], [torch.cat(outputs)], w)
+    return {key: (y[i:i+1], states[i], outputs[i]) for i, key in enumerate(requests)}
+
+
+@torch.inference_mode()
 def decode(exe, hidden, w, chunk_size=64, conv4=False, *, prefixes=PREFIXES, guard=True):
     if (not 4 < len(hidden) <= 128 or 4 not in prefixes or len(set(prefixes)) != len(prefixes) or
             any(type(p) is not int or not 1 <= p <= len(hidden) for p in prefixes)):

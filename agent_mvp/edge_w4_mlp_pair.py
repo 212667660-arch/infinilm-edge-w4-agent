@@ -10,6 +10,7 @@ import torch
 
 import edge_w4_mlp as mlp
 import edge_w4_probe as probe
+from edge_w4_suite import samples
 from fetch_qwen38 import digest
 from w4_search import _judge
 
@@ -43,8 +44,9 @@ def run(exe, evidence_root, output_root):
         manifest = json.loads((folder / "manifest.json").read_bytes())
         fixture = folder / "fixture.bin"
         reference = (folder / "reference.f32").read_bytes()
-        if digest(fixture) != manifest["fixture_sha256"]:
-            raise ValueError(f"Changed source fixture: seed {seed}")
+        if (manifest["seed"] != seed or digest(fixture) != manifest["fixture_sha256"]
+                or sha256(reference).hexdigest() != manifest["reference_sha256"]):
+            raise ValueError(f"Changed source fixture or reference: seed {seed}")
 
         outputs, timings = [], []
         for repeat in (1, 2):
@@ -70,9 +72,12 @@ def run(exe, evidence_root, output_root):
         difference = packed_values - separate_values
 
         timing = timings[0]
+        for values in timings:
+            samples(values["separate_us"])
+            samples(values["packed_us"])
         judged = {"baseline_us": timing["separate_us"],
                   "candidate_us": timing["packed_us"]}
-        judged["reason"] = _judge(judged)
+        judged["reason"] = _judge(judged) if separate == packed else "correctness_failed"
         judged["accepted"] = judged["reason"] == "accepted"
         trial = dict(
             seed=seed,

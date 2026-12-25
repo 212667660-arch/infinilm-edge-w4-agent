@@ -19,11 +19,27 @@ OUTPUT = d.ART / (text.ROOT + 'r16_two_layers')
 STREAM = d.ART / (text.ROOT + 'r17_stream')
 
 
-def first(h, w, cache=None):
+def load_first():
+    if digest(SAMPLE) != text.read_json(SAMPLE.with_suffix('.json'))['sha256']:
+        raise ValueError('Unexpected layer 0 weights or embeddings')
+    state = d.load_file(str(SAMPLE))
+    prefix = d.LAYERS + '0.'
+    w = {k[len(prefix):].removeprefix('linear_attn.'): v for k, v in state.items() if k.startswith(prefix)}
+    return state, w
+
+
+def first(h, w, cache=None, *, batched=False):
+    if batched and (not isinstance(cache, list) or len(cache) != len(h) or not 1 <= len(h) <= 16
+                    or h.shape != (len(h), 5120) or h.dtype != torch.bfloat16 or any(c is None for c in cache)):
+        raise ValueError('Batched decode needs one existing cache per BF16 row')
     x = d.rms(h, w['input_layernorm.weight'])
     qkv = linear(x, w['in_proj_qkv.weight'])
     z = linear(x, w['in_proj_z.weight'])
-    gated, cache = d.delta_step(x, qkv, z, w, cache, 64, True)
+    if batched:
+        steps = [d.delta_step(x[i:i+1], qkv[i:i+1], z[i:i+1], w, c, 64, True) for i, c in enumerate(cache)]
+        gated, cache = torch.cat([y for y, _ in steps]), [c for _, c in steps]
+    else:
+        gated, cache = d.delta_step(x, qkv, z, w, cache, 64, True)
     h = h + linear(gated, w['out_proj.weight'])
     x = d.rms(h, w['post_attention_layernorm.weight'])
     y = silu(linear(x, w['mlp.gate_proj.weight'])) * linear(x, w['mlp.up_proj.weight'])
@@ -47,13 +63,10 @@ def run(exe, output, config, evidence, stream):
     if ('RTX 4060 Laptop' not in device or build != proof['build'] or
             proof != text.read_json(resident.OUTPUT / 'verified.json') or
             proof['decisions']['eight_to_reuse']['reason'] != 'accepted' or
-            digest(tok) != MS_FILES[tok.name][1] or
-            digest(SAMPLE) != text.read_json(SAMPLE.with_suffix('.json'))['sha256']):
+            digest(tok) != MS_FILES[tok.name][1]):
         raise ValueError('Unverified decoder, sample or tokenizer')
     tokenizer = Tokenizer.from_file(str(tok))
-    state = d.load_file(str(SAMPLE))
-    prefix = d.LAYERS + '0.'
-    w = {k[len(prefix):].removeprefix('linear_attn.'): v for k, v in state.items() if k.startswith(prefix)}
+    state, w = load_first()
     layer1 = d.parameters()
     output.mkdir(parents=True)
     with zipfile.ZipFile(text.CPU) as z, d.resident(exe) as live:

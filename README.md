@@ -51,8 +51,24 @@ python -m unittest discover -s agent_mvp -p "test_*.py"
 | [进程复用](agent_mvp/edge_w4_resident.py) | 同一层、同一配置，英文 22 token 的 8 种切分合计，预热后轮换测量 6 轮 | 八个进程 1.972 秒；单进程含加载 1.104 秒；常驻复用 0.514 秒。包括 CPU 状态、通信和校验，不能当作整模吞吐。 |
 | [连续两层](agent_mvp/edge_w4_two_layers.py) | 第 0 层 BF16、第 1 层原生 W4 投影，两层分别维护缓存 | 两层增量模式 24/24 通过，最差单 token 相对 L2 为 0.749%。独立 CPU 参考的第 0 层使用整段预填。 |
 | [源码实验](agent_mvp/edge_w4_native_agent.py) | 定位 `W4Execution::forward`，生成并检查 [补丁](agent_mvp/artifacts/edge_w4_decoder_local_20261225_r18_native/candidate.patch)，隔离编译原版和候选 | 二维张量跳过同形视图。54 组输出摘要均一致，但两组速度变化 +2.045%、−6.536%，存在单项退化，拒绝。见 [原始计时](agent_mvp/artifacts/edge_w4_decoder_local_20261225_r18_native/samples.json)。 |
+| [同进程复测](agent_mvp/edge_w4_paired.py) | 同一组权重轮换运行原版、相同原版对照和候选；另测完整 MLP | [60 组输出一致](agent_mvp/artifacts/edge_w4_decoder_local_20261225_r19_paired/result.json)，九投影速度变化 +0.426%、−0.684%，仍拒绝。独立的 [gate/up 合并实验](agent_mvp/artifacts/edge_w4_decoder_local_20261225_r19_paired/mlp_control.json) 在两组输入分别有 7,655、7,634 个 BF16 值不同，即使误差在容差内也拒绝。 |
 
 源码实验对每个投影、每个种子交替执行 4 对独立进程。每个进程每种行数预热 10 次，测量 9 组、每组 20 次前向后同步。取进程内中位数，再按行数和投影做配对判决。内部要求：输出摘要一致、相对 L2 不超过 1%，综合速度增益至少 3%，任一测试项耗时退化不超过 3%，至少三分之二的配对达到门槛。两个种子须分别通过。以上是项目内部标准。
+
+## 多请求合批：同一批固定输入要跑多久
+
+[调度代码](agent_mvp/edge_w4_batch.py) 把不同请求的投影放在一起计算，卷积历史和递归状态仍按请求保存。每步轮换请求顺序，已完成的请求退出。预热一次后交错测量 9 轮。每轮都比对完整输出、逐帧门控和最终缓存的摘要；两层实验还核对第 0 层输出和缓存。下表为本机 RTX 4060 Laptop 和两线程 CPU 的**整组增量解码耗时中位数**，不含加载和预填。
+
+| 范围与增量 token 数 | 逐路 | 仅第 1 层合批 | 两层合批 | 最后一种可用方式相对逐路 |
+| --- | ---: | ---: | ---: | ---: |
+| [第 1 层，三条文本，65](agent_mvp/artifacts/edge_w4_decoder_local_20261225_r20_batch/result.json) | 0.351 s | 0.261 s | — | 1.3464×，9/9 轮达标 |
+| 第 1 层，24 种前缀组合，335 | 1.915 s | 1.085 s | — | 1.7649×，9/9 轮达标 |
+| [第 0–1 层，前缀 1/4/7，65](agent_mvp/artifacts/edge_w4_decoder_local_20261225_r21_batch_layers/result.json) | 2.530 s | 2.405 s | 2.050 s | 1.2339×，9/9 轮达标 |
+| 第 0–1 层，前缀 15/16/17，29 | 1.124 s | 1.090 s | 0.922 s | 1.2192×，8/9 轮达标 |
+
+24 种组合来自中文、英文和代码各 8 种切分，其中 3 种只有预填，每批最多 16 路。两层中第 0 层用 CPU BF16，第 1 层用 InfiniLM 原生 W4 投影和 CPU 状态计算。边界组只合批第 1 层时，5/9 轮达到 3% 增益，未通过稳定性要求。两层都合批在两组中均通过。结果只覆盖固定输入，不代表单个用户的等待时间或整模生成速度，不能把各行加速比相乘。
+
+单独重判可执行 `python agent_mvp/edge_w4_paired.py`、`python agent_mvp/edge_w4_batch.py`、`python agent_mvp/edge_w4_batch.py --two`。公开版根据已保存的摘要和逐轮计时做复核。重测合批需要另备真实权重切片、投影输入及本机常驻程序，在合批命令后追加 `--exe _review_build/w4_cuda/resident/test_w4_projection.exe --output 新目录`。
 
 ## 代码与环境边界
 
@@ -60,4 +76,4 @@ python -m unittest discover -s agent_mvp -p "test_*.py"
 - 文本推理与本机原生实验使用 [bchen61/Qwen3.8-27B-AWQ](https://www.modelscope.cn/models/bchen61/Qwen3.8-27B-AWQ)，固定修订 `687c9f992120467f0b0a1b026697b3588921eee0`。早期单 K 投影调参、四路映射和动态解包使用 [philbert440/Qwen3.8-27B-W4A16-AWQ](https://huggingface.co/philbert440/Qwen3.8-27B-W4A16-AWQ/tree/7908d42a71077a5e4dc458f273682b12dfe384a0) 的样本。二者都是社区版本。
 - 布局转换代码见 [awq_layout.py](agent_mvp/awq_layout.py) 和 [mixed_awq.py](agent_mvp/mixed_awq.py)。三个 `.public.zip` 仅含 CPU 参考输出、测试激活和结果元数据；原始实验记录保留源包摘要，复核代码另校验公开精简包摘要。
 - 模型选择来自 C500 主机 CPU 对 64 层文本模型的打分，W4 权重在 CPU 上解包为 BF16。该运行环境使用 Transformers 5.17.0，与上面的本机离线复核环境分开。三轮通过请求和响应文件交接。分块回退、进程复用和 C++ 候选规则由开发者实现，模型没有直接生成或执行任意代码。
-- 若需重做原生实验，需另行准备上游源码、固定权重和索引、MSVC/CUDA、InfiniRT、InfiniOps 以及开发机构建依赖。先将 `native/*.cpp` 放入上游 `InfiniLM/test/native/`；[`build_stream.cmd`](_review_build/w4_cuda/build_stream.cmd) 记录开发机所用路径。`--measure` 依赖已准备的 `resident` 对象和两套完整测试输入；公开版默认走离线复核，不含这些本机依赖。
+- 若需重做原生实验，需另行准备上游源码、固定权重和索引、MSVC/CUDA、InfiniRT、InfiniOps 以及开发机构建依赖。先将 `native/` 中的 `.cpp` 和 `.hpp` 放入上游 `InfiniLM/test/native/`；[`build_stream.cmd`](_review_build/w4_cuda/build_stream.cmd) 和 [`build_mlp_pair.cmd`](_review_build/w4_cuda/build_mlp_pair.cmd) 记录开发机所用路径。`--measure` 依赖已准备的 `resident` 或 `mlp` 对象和两套完整测试输入；公开版默认走离线复核，不含这些本机依赖。

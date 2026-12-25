@@ -11,6 +11,42 @@ import edge_w4_decoder as decoder
 
 
 class DecoderReplayTest(unittest.TestCase):
+    def test_batch_replay_requires_complete_order_and_matching_caches(self):
+        import edge_w4_batch as b
+        config, evidence = b.text.setup()
+        with tempfile.TemporaryDirectory() as temp:
+            folder = Path(temp)
+            for two, source in [(False, b.OUTPUT), (True, b.TWO)]:
+                for change in (lambda g: g['trials'].pop(),
+                               lambda g: g['trials'][0].update(output_sha256='0' * 64),
+                               lambda g: g.update(order_sha256='0' * 64),
+                               lambda g: g['trials'][1].update(us=float('inf'))):
+                    data = b.read_json(source / 'samples.json')
+                    change(next(iter(data['groups'].values())))
+                    (folder / 'samples.json').write_text(json.dumps(data), encoding='utf8')
+                    with self.assertRaises(ValueError):
+                        b.audit(folder, config, evidence, two)
+            data = b.read_json(b.TWO / 'samples.json')
+            _, targets = b.inputs('stream')
+            targets['zh_1']['state0'] = targets['en_4']['state0']
+            data['groups']['stream']['trials'][-1]['output_sha256'] = b.signature(targets)
+            decoder.write_json(folder / 'samples.json', data)
+            with self.assertRaisesRegex(ValueError, 'cache'):
+                b.audit(folder, config, evidence, True)
+
+    def test_paired_trial_rejects_changed_build_or_missing_control(self):
+        import edge_w4_paired as paired
+        with tempfile.TemporaryDirectory() as temp:
+            folder = Path(temp)
+            shutil.copy(paired.OUTPUT / 'candidate.patch', temp)
+            for change in (lambda r: r['build']['sources'].update({'w4_fixture.hpp': '0' * 64}),
+                           lambda r: r['records'][0]['timing']['control']['1'].pop()):
+                data = json.loads((paired.OUTPUT / 'samples.json').read_bytes())
+                change(data)
+                decoder.write_json(folder / 'samples.json', data)
+                with self.assertRaises(ValueError):
+                    paired.audit(folder)
+
     def test_native_replay_requires_complete_pairs_and_correct_outputs(self):
         import edge_w4_native_agent as native
         if not (native.OUTPUT / 'result.json').exists():

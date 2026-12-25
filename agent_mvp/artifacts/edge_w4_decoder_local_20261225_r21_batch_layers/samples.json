@@ -1,0 +1,300 @@
+{
+  "device": "NVIDIA GeForce RTX 4060 Laptop GPU, 621.01",
+  "build": {
+    "test_w4_projection.exe": "29559ca6c24fc78356321edc8797ed2156428f1b5f3fc56eae340da15de7e421",
+    "infiniops.dll": "95a17b0699bea4b96400318d72153ce2b372b18c34da12a6e20b0263d8b042a8",
+    "infinirt.dll": "04ac81ccdf9475e2309896181337f98c0d01a9f1050edbc3f89055e8ac4da17d"
+  },
+  "threads": 2,
+  "torch": "2.8.0+cpu",
+  "transformers": "4.57.6",
+  "config": [
+    16,
+    true
+  ],
+  "max_batch": 16,
+  "warmup": 1,
+  "groups": {
+    "stream": {
+      "order_sha256": "6fc70695bb6c273e8612b1f3c35634f27d56fd6a3375b4d7648abf1fb19487e8",
+      "trials": [
+        {
+          "side": "serial",
+          "us": 2518477.4,
+          "output_sha256": "96150462d7574df62837ea48f704c9be5afb959895f678fd25a0a396e1c2a10d"
+        },
+        {
+          "side": "batched",
+          "us": 2462238.5,
+          "output_sha256": "96150462d7574df62837ea48f704c9be5afb959895f678fd25a0a396e1c2a10d"
+        },
+        {
+          "side": "both",
+          "us": 2043646.9,
+          "output_sha256": "96150462d7574df62837ea48f704c9be5afb959895f678fd25a0a396e1c2a10d"
+        },
+        {
+          "side": "batched",
+          "us": 2423760.2,
+          "output_sha256": "96150462d7574df62837ea48f704c9be5afb959895f678fd25a0a396e1c2a10d"
+        },
+        {
+          "side": "both",
+          "us": 2035828.8,
+          "output_sha256": "96150462d7574df62837ea48f704c9be5afb959895f678fd25a0a396e1c2a10d"
+        },
+        {
+          "side": "serial",
+          "us": 2529780.6,
+          "output_sha256": "96150462d7574df62837ea48f704c9be5afb959895f678fd25a0a396e1c2a10d"
+        },
+        {
+          "side": "both",
+          "us": 2034710.0,
+          "output_sha256": "96150462d7574df62837ea48f704c9be5afb959895f678fd25a0a396e1c2a10d"
+        },
+        {
+          "side": "serial",
+          "us": 2524582.3,
+          "output_sha256": "96150462d7574df62837ea48f704c9be5afb959895f678fd25a0a396e1c2a10d"
+        },
+        {
+          "side": "batched",
+          "us": 2395207.6,
+          "output_sha256": "96150462d7574df62837ea48f704c9be5afb959895f678fd25a0a396e1c2a10d"
+        },
+        {
+          "side": "serial",
+          "us": 2541111.2,
+          "output_sha256": "96150462d7574df62837ea48f704c9be5afb959895f678fd25a0a396e1c2a10d"
+        },
+        {
+          "side": "batched",
+          "us": 2469202.3,
+          "output_sha256": "96150462d7574df62837ea48f704c9be5afb959895f678fd25a0a396e1c2a10d"
+        },
+        {
+          "side": "both",
+          "us": 2081701.2,
+          "output_sha256": "96150462d7574df62837ea48f704c9be5afb959895f678fd25a0a396e1c2a10d"
+        },
+        {
+          "side": "batched",
+          "us": 2394585.7,
+          "output_sha256": "96150462d7574df62837ea48f704c9be5afb959895f678fd25a0a396e1c2a10d"
+        },
+        {
+          "side": "both",
+          "us": 2050158.5,
+          "output_sha256": "96150462d7574df62837ea48f704c9be5afb959895f678fd25a0a396e1c2a10d"
+        },
+        {
+          "side": "serial",
+          "us": 2553507.3,
+          "output_sha256": "96150462d7574df62837ea48f704c9be5afb959895f678fd25a0a396e1c2a10d"
+        },
+        {
+          "side": "both",
+          "us": 2136223.5,
+          "output_sha256": "96150462d7574df62837ea48f704c9be5afb959895f678fd25a0a396e1c2a10d"
+        },
+        {
+          "side": "serial",
+          "us": 2553096.5,
+          "output_sha256": "96150462d7574df62837ea48f704c9be5afb959895f678fd25a0a396e1c2a10d"
+        },
+        {
+          "side": "batched",
+          "us": 2405009.4,
+          "output_sha256": "96150462d7574df62837ea48f704c9be5afb959895f678fd25a0a396e1c2a10d"
+        },
+        {
+          "side": "serial",
+          "us": 2535766.6,
+          "output_sha256": "96150462d7574df62837ea48f704c9be5afb959895f678fd25a0a396e1c2a10d"
+        },
+        {
+          "side": "batched",
+          "us": 2479977.3,
+          "output_sha256": "96150462d7574df62837ea48f704c9be5afb959895f678fd25a0a396e1c2a10d"
+        },
+        {
+          "side": "both",
+          "us": 2068326.7,
+          "output_sha256": "96150462d7574df62837ea48f704c9be5afb959895f678fd25a0a396e1c2a10d"
+        },
+        {
+          "side": "batched",
+          "us": 2332364.2,
+          "output_sha256": "96150462d7574df62837ea48f704c9be5afb959895f678fd25a0a396e1c2a10d"
+        },
+        {
+          "side": "both",
+          "us": 2011795.8,
+          "output_sha256": "96150462d7574df62837ea48f704c9be5afb959895f678fd25a0a396e1c2a10d"
+        },
+        {
+          "side": "serial",
+          "us": 2516032.2,
+          "output_sha256": "96150462d7574df62837ea48f704c9be5afb959895f678fd25a0a396e1c2a10d"
+        },
+        {
+          "side": "both",
+          "us": 2065239.3,
+          "output_sha256": "96150462d7574df62837ea48f704c9be5afb959895f678fd25a0a396e1c2a10d"
+        },
+        {
+          "side": "serial",
+          "us": 2529582.0,
+          "output_sha256": "96150462d7574df62837ea48f704c9be5afb959895f678fd25a0a396e1c2a10d"
+        },
+        {
+          "side": "batched",
+          "us": 2402955.8,
+          "output_sha256": "96150462d7574df62837ea48f704c9be5afb959895f678fd25a0a396e1c2a10d"
+        }
+      ]
+    },
+    "boundary": {
+      "order_sha256": "6e8454d31079efe66899a976d3073134855406f3882e2cbc6da51cd1746716b9",
+      "trials": [
+        {
+          "side": "serial",
+          "us": 1123935.2,
+          "output_sha256": "628abbfaf6496292c75629df49769c597b52ed626c8df33f69785fd637132c29"
+        },
+        {
+          "side": "batched",
+          "us": 1101090.6,
+          "output_sha256": "628abbfaf6496292c75629df49769c597b52ed626c8df33f69785fd637132c29"
+        },
+        {
+          "side": "both",
+          "us": 1161017.9,
+          "output_sha256": "628abbfaf6496292c75629df49769c597b52ed626c8df33f69785fd637132c29"
+        },
+        {
+          "side": "batched",
+          "us": 1247497.2,
+          "output_sha256": "628abbfaf6496292c75629df49769c597b52ed626c8df33f69785fd637132c29"
+        },
+        {
+          "side": "both",
+          "us": 955923.1,
+          "output_sha256": "628abbfaf6496292c75629df49769c597b52ed626c8df33f69785fd637132c29"
+        },
+        {
+          "side": "serial",
+          "us": 1200529.1,
+          "output_sha256": "628abbfaf6496292c75629df49769c597b52ed626c8df33f69785fd637132c29"
+        },
+        {
+          "side": "both",
+          "us": 920706.0,
+          "output_sha256": "628abbfaf6496292c75629df49769c597b52ed626c8df33f69785fd637132c29"
+        },
+        {
+          "side": "serial",
+          "us": 1123748.4,
+          "output_sha256": "628abbfaf6496292c75629df49769c597b52ed626c8df33f69785fd637132c29"
+        },
+        {
+          "side": "batched",
+          "us": 1073503.5,
+          "output_sha256": "628abbfaf6496292c75629df49769c597b52ed626c8df33f69785fd637132c29"
+        },
+        {
+          "side": "serial",
+          "us": 1116019.3,
+          "output_sha256": "628abbfaf6496292c75629df49769c597b52ed626c8df33f69785fd637132c29"
+        },
+        {
+          "side": "batched",
+          "us": 1090153.3,
+          "output_sha256": "628abbfaf6496292c75629df49769c597b52ed626c8df33f69785fd637132c29"
+        },
+        {
+          "side": "both",
+          "us": 915185.1,
+          "output_sha256": "628abbfaf6496292c75629df49769c597b52ed626c8df33f69785fd637132c29"
+        },
+        {
+          "side": "batched",
+          "us": 1097462.0,
+          "output_sha256": "628abbfaf6496292c75629df49769c597b52ed626c8df33f69785fd637132c29"
+        },
+        {
+          "side": "both",
+          "us": 970263.0,
+          "output_sha256": "628abbfaf6496292c75629df49769c597b52ed626c8df33f69785fd637132c29"
+        },
+        {
+          "side": "serial",
+          "us": 1130713.4,
+          "output_sha256": "628abbfaf6496292c75629df49769c597b52ed626c8df33f69785fd637132c29"
+        },
+        {
+          "side": "both",
+          "us": 921732.6,
+          "output_sha256": "628abbfaf6496292c75629df49769c597b52ed626c8df33f69785fd637132c29"
+        },
+        {
+          "side": "serial",
+          "us": 1129252.2,
+          "output_sha256": "628abbfaf6496292c75629df49769c597b52ed626c8df33f69785fd637132c29"
+        },
+        {
+          "side": "batched",
+          "us": 1072441.2,
+          "output_sha256": "628abbfaf6496292c75629df49769c597b52ed626c8df33f69785fd637132c29"
+        },
+        {
+          "side": "serial",
+          "us": 1118088.7,
+          "output_sha256": "628abbfaf6496292c75629df49769c597b52ed626c8df33f69785fd637132c29"
+        },
+        {
+          "side": "batched",
+          "us": 1065417.9,
+          "output_sha256": "628abbfaf6496292c75629df49769c597b52ed626c8df33f69785fd637132c29"
+        },
+        {
+          "side": "both",
+          "us": 915060.7,
+          "output_sha256": "628abbfaf6496292c75629df49769c597b52ed626c8df33f69785fd637132c29"
+        },
+        {
+          "side": "batched",
+          "us": 1130653.1,
+          "output_sha256": "628abbfaf6496292c75629df49769c597b52ed626c8df33f69785fd637132c29"
+        },
+        {
+          "side": "both",
+          "us": 962729.1,
+          "output_sha256": "628abbfaf6496292c75629df49769c597b52ed626c8df33f69785fd637132c29"
+        },
+        {
+          "side": "serial",
+          "us": 1075262.5,
+          "output_sha256": "628abbfaf6496292c75629df49769c597b52ed626c8df33f69785fd637132c29"
+        },
+        {
+          "side": "both",
+          "us": 894081.0,
+          "output_sha256": "628abbfaf6496292c75629df49769c597b52ed626c8df33f69785fd637132c29"
+        },
+        {
+          "side": "serial",
+          "us": 1123616.8,
+          "output_sha256": "628abbfaf6496292c75629df49769c597b52ed626c8df33f69785fd637132c29"
+        },
+        {
+          "side": "batched",
+          "us": 1035600.9,
+          "output_sha256": "628abbfaf6496292c75629df49769c597b52ed626c8df33f69785fd637132c29"
+        }
+      ]
+    }
+  },
+  "sample_sha256": "12d8cd819ec5c16d6d0ac8323d772eb3a0f48f55f14fcd29411f772c10e7a9b8"
+}

@@ -1,0 +1,30 @@
+{
+  "scope": "Layer 1 only; fixed arrivals, cached decode, excludes prefill and load",
+  "samples_sha256": "732bf9b32101bb9d80ede96b5340d5616666041ab7ab646c446f25e9daf1017a",
+  "results": {
+    "three": {
+      "requests": 3,
+      "decode_tokens": 65,
+      "projection_batches": 26,
+      "serial_s": 0.3511542,
+      "batched_s": 0.26080739999999997,
+      "speedup": 1.3464119499676774,
+      "reason": "accepted",
+      "passing_pairs": 9
+    },
+    "all": {
+      "requests": 24,
+      "decode_tokens": 335,
+      "projection_batches": 38,
+      "serial_s": 1.9145992,
+      "batched_s": 1.0847984,
+      "speedup": 1.7649354940051536,
+      "reason": "accepted",
+      "passing_pairs": 9
+    }
+  },
+  "min_gain": 0.03,
+  "accepted": true,
+  "full_model": false,
+  "contest_edge_verified": false
+}

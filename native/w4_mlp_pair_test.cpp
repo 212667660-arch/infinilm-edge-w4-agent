@@ -1,50 +1,12 @@
 // Compare separate gate/up W4 calls with one packed gate/up call on real weights.
 #include "layers/mlp/fused_activation.hpp"
-#include "layers/quantization/w4_execution.hpp"
-#include "runtime/runtime.hpp"
+#include "w4_fixture.hpp"
 #include <cuda_runtime_api.h>
-#include <chrono>
 #include <cstdint>
 #include <cstdio>
 #include <filesystem>
-#include <fstream>
-#include <stdexcept>
-#include <vector>
 
 namespace {
-constexpr size_t kHidden = 5120;
-constexpr size_t kIntermediate = 17408;
-constexpr size_t kGroup = 128;
-constexpr size_t kRows = 128;
-using infinilm::quantization::ParamsMap;
-using infinilm::quantization::W4Execution;
-using infinilm::runtime::DataType;
-using infinilm::runtime::Device;
-using infinilm::runtime::Runtime;
-using infinilm::runtime::Shape;
-using infinilm::runtime::Tensor;
-
-size_t weight_bytes(size_t k, size_t n) {
-    return k * n / 2 + (k / kGroup) * n * 5 / 2;
-}
-
-Tensor read_tensor(Runtime &runtime, std::ifstream &in, Shape shape, DataType dtype) {
-    auto tensor = Tensor::empty(runtime, shape, dtype);
-    std::vector<char> bytes(tensor->nbytes());
-    in.read(bytes.data(), static_cast<std::streamsize>(bytes.size()));
-    if (!in) throw std::runtime_error("truncated MLP fixture");
-    runtime.memcpyH2D(tensor->data(), bytes.data(), bytes.size(), false);
-    return tensor;
-}
-
-ParamsMap read_weights(Runtime &runtime, std::ifstream &in, size_t k, size_t n) {
-    ParamsMap raw;
-    raw["qweight"] = read_tensor(runtime, in, {k, n / 8}, DataType::kInt32);
-    raw["qzeros"] = read_tensor(runtime, in, {k / kGroup, n / 8}, DataType::kInt32);
-    raw["scales"] = read_tensor(runtime, in, {k / kGroup, n}, DataType::kBFloat16);
-    return raw;
-}
-
 ParamsMap slice_weights(Runtime &runtime, const ParamsMap &raw, size_t start, size_t width) {
     ParamsMap part;
     for (const auto &entry : raw) {
@@ -118,15 +80,6 @@ void check_output(const Tensor &output, size_t rows) {
     }
 }
 
-template <typename Fn>
-double measure(Runtime &runtime, Fn &&fn) {
-    constexpr int repeats = 20;
-    const auto start = std::chrono::steady_clock::now();
-    for (int i = 0; i < repeats; ++i) (void)fn();
-    runtime.syncStream();
-    const auto elapsed = std::chrono::steady_clock::now() - start;
-    return std::chrono::duration<double, std::micro>(elapsed).count() / repeats;
-}
 } // namespace
 
 int main(int argc, char **argv) try {

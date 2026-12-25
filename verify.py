@@ -9,7 +9,9 @@ from tempfile import TemporaryDirectory
 sys.path.insert(0, str(Path(__file__).resolve().parent / 'agent_mvp'))
 
 import edge_w4_agent as agent
+import edge_w4_batch as batch
 import edge_w4_native_agent as native
+import edge_w4_paired as paired
 import edge_w4_resident as resident
 import edge_w4_text as text
 import edge_w4_two_layers as layers
@@ -153,6 +155,21 @@ def rejected_candidates():
         require(t['latency_reduction'] < 0, 'QKV + Z slowdown')
         print(f"QKV + Z seed {t['seed']}: unequal output hashes, latency up {-t['latency_reduction']:.2%}")
 
+    mlp = read_json(paired.OUTPUT / 'mlp_control.json')
+    require([r['seed'] for r in mlp['trials']] == list(native.SUITES)
+            and not mlp['accepted'] and mlp['winner'] == 'separate_gate_up', 'MLP control')
+    for row in mlp['trials']:
+        ref = native.ART / 'edge_w4_mlp_20261224' / str(row['seed']) / 'native.bf16'
+        require(row['packed_sha256'] == digest(ref) != row['separate_sha256']
+                and row['deterministic_across_processes'] and not row['exact_between_paths']
+                and row['different_bf16_values'] > 0 and not row['decision']['accepted']
+                and row['decision']['reason'] == 'correctness_failed', 'MLP exactness')
+        for side, role in [('separate', 'baseline'), ('packed', 'candidate')]:
+            check = row[side + '_check']
+            us = row['timing_samples_us'][side + '_us']
+            require(check['all_passed'] and check['result_sha256'] == row[side + '_sha256']
+                    and samples(us) and us == row['decision'][role + '_us'], 'MLP paired records')
+
 
 def main():
     loading(tuning())
@@ -196,6 +213,15 @@ def main():
     print('Native patch, exact cases:', result['exact_cases'], 'accepted:', result['accepted'])
     for seed, trial in result['decisions'].items():
         print(f"Seed {seed}: {trial['improvement']:+.3%} ({trial['reason']})")
+    result = paired.audit(paired.OUTPUT)
+    require(result == read_json(paired.OUTPUT / 'result.json') and not result['accepted'], 'same-process trial')
+    print('Same-process patch, exact cases:', result['exact_cases'], 'accepted:', result['accepted'])
+    for folder, two in [(batch.OUTPUT, False), (batch.TWO, True)]:
+        result = batch.audit(folder, config, evidence, two)
+        require(result == read_json(folder / 'result.json') and result['accepted'], folder.name)
+        for name, item in result['results'].items():
+            print(f"{result['scope'].split(';')[0]}, {name}: {item['decode_tokens']} decode tokens, "
+                  f"{item['speedup']:.4f}x ({item['passing_pairs']}/9 pairs)")
     print('PASS: offline evidence replay only. No full-model or contest-device performance claim.')
 
 
