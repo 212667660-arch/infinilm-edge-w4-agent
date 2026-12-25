@@ -1,6 +1,10 @@
 """Replay the recorded experiments on CPU without a model download or a GPU."""
+from hashlib import sha256
+import json
+from math import isclose
 from pathlib import Path
 import sys
+from tempfile import TemporaryDirectory
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / 'agent_mvp'))
 
@@ -9,8 +13,11 @@ import edge_w4_native_agent as native
 import edge_w4_resident as resident
 import edge_w4_text as text
 import edge_w4_two_layers as layers
+import mixed_awq as mix
+import qwen_agent
 from edge_w4_agent import read_json
 from edge_w4_suite import digest, probe, samples
+from w4_search import _judge
 
 
 def require(ok, label):
@@ -18,7 +25,139 @@ def require(ok, label):
         raise ValueError('Evidence mismatch: ' + label)
 
 
+def tuning():
+    folder = native.ART / 'c500_tuning_20261218'
+    src = folder / 'tuning'
+    env = read_json(src / 'environment.json')
+    saved = read_json(src / 'result.json')
+    context = (folder / 'context.txt').read_bytes()
+    require(digest(src / 'result.json') == env['result_sha256']
+            and digest(src / 'baseline.py') == saved['source_sha256'] == env['sha256']['c500_awq.py']
+            and sha256(context).hexdigest() == env['context_sha256']
+            and digest(native.ART / 'qwen38_k_proj/reference.json') == env['sha256']['reference.json'],
+            'C500 inputs')
+    control, first, second = map(json.loads, (folder / 'generation.jsonl').read_bytes().splitlines())
+    replies = iter([first, second])
+    trials = [*saved['attempts'], saved['final']]
+    require([t['seed'] for t in trials] == [44, 45, 46] and len(env['evaluations']) == 3, 'C500 seeds')
+    measurements = iter(zip(trials, env['evaluations']))
+
+    def reply(prompt):
+        row = next(replies)
+        require(row['stopped'] and sha256(prompt.encode()).hexdigest() == row['prompt_sha256'], 'feedback')
+        return row['response']
+
+    def measure(path, block):
+        trial, evaluation = next(measurements)
+        require(path.stem == evaluation['name'] and block == evaluation['block']
+                and trial['seed'] == evaluation['seed'] and evaluation['exact']
+                and digest(src / path.name) == evaluation['sha256']
+                and set(evaluation['checks']) == set(qwen_agent.ROWS)
+                and all(c['baseline_sha256'] == c['candidate_sha256'] and 0 <= c['relative_l2'] < probe.LIMIT
+                        for c in evaluation['checks'].values()), 'C500 outputs')
+        return trial
+
+    # Generate from the recorded replies in an empty directory. Never import the archived GPU code.
+    with TemporaryDirectory() as tmp:
+        replay = qwen_agent.run(reply, measure, context.decode(), tmp, source=src / 'baseline.py')
+        for name in ('triton_1024_w2', 'triton_1024_w4'):
+            for ext in ('.py', '.diff'):
+                require((Path(tmp) / (name + ext)).read_text(encoding='utf8') ==
+                        (src / (name + ext)).read_text(encoding='utf8'), name + ext)
+    for actual, expected in zip([*replay['attempts'], replay['final']], trials):
+        # Python 3.12 and 3.9 sum the three floating-point row times slightly differently.
+        a, b = actual.pop('paired_gain'), expected.pop('paired_gain')
+        require(len(a) == len(b) == 9 and all(isclose(x, y, rel_tol=0, abs_tol=1e-12)
+                                            for x, y in zip(a, b)), 'paired timings')
+    require(replay == saved and saved['winner'] == env['winner'] == 'triton_1024_w2', 'C500 selection')
+    print(f"C500 K projection: replayed 2 proposals, recheck latency down {saved['final']['latency_reduction']:.4%}")
+    return control
+
+
+def loading(control):
+    patches = mix.HERE / 'infinilm_patch'
+    record = read_json(patches / 'result.json')
+    layout = read_json(native.ART / 'mixed_awq/layout.json')
+    require(record['upstream'] == layout['upstream'] == native.HEAD
+            and record['patch_sha256'] == digest(patches / 'qwen35_awq.patch')
+            and layout['patch_sha256'] == digest(patches / 'qwen35_mixed.patch')
+            and record['patched_tensors_matched'] == 12 and len(set(record['regressions']['rejected'])) == 25,
+            'AWQ patches')
+    folder = native.ART / 'c500_mixed_runtime_20261223_r4'
+    data = read_json(folder / 'load.json')
+    reply = read_json(folder / 'generation.jsonl')
+    for path in (mix.HERE / 'c500_mixed_text.py', folder / 'c500_text.py', mix.HERE / 'c500_awq.py',
+                 mix.HERE / 'mixed_awq.py', mix.PLAN, mix.AUDIT):
+        require(digest(path) == data['sha256'][path.name], path.name)
+    require(data['revision'] == probe.MS_REV and not data['native_w4'] and not data['edge_w4']
+            and (data['layers'], data['shards'], data['quantized'], data['bf16_raw_matches']) == (64, 67, 346, 507)
+            and data['awq_hash_matches'] == len(mix.reference(mix.AUDIT)) == 1320
+            and len(read_json(mix.AUDIT)['success']) == 346, 'C500 text load')
+    require(reply['matches_ct_control'] and reply['stopped'] and reply['response'] == '42'
+            and reply['output_token_ids'] == [19, 17, 248046]
+            and all(reply[k] == control[k] for k in ('prompt_sha256', 'input_tokens', 'output_token_ids',
+                                                     'response', 'stopped')), 'CT vs mixed AWQ control')
+    print('AWQ records: 12 tensors, 25 rejected cases; 346 modules. C500 64-layer control: 42')
+
+
+def projections():
+    rows = {m: [] for m in probe.ROWS}
+    for seed, folder, ref in native.fixtures():
+        record = read_json(folder / 'result.json')
+        check = record['check']
+        require(record['seed'] == seed and check['projection'] == mix.LAYERS + ref['label']
+                and check['result_sha256'] == ref['result_sha256'] and check['all_passed']
+                and [r['m'] for r in check['results']] == list(probe.ROWS)
+                and max(r['worst_row_relative_l2'] for r in check['results']) == ref['worst_row_l2']
+                and [samples(t['samples_us']) for t in record['timings']] == ref['timings'], str(folder))
+        for r in check['results']:
+            require(r['passed'] and 0 <= r['relative_l2'] <= probe.LIMIT
+                    and 0 <= r['worst_row_relative_l2'] <= probe.LIMIT, ref['label'])
+            rows[r['m']].append(r)
+    for m, group in rows.items():
+        print(f"Projection records M={m}: {len(group)} checks, max batch/row L2 "
+              f"{max(r['relative_l2'] for r in group):.4%}/{max(r['worst_row_relative_l2'] for r in group):.4%}")
+
+
+def rejected_candidates():
+    bench = read_json(native.ART / 'metax_provider_dynamic_qkvz_benchmark_20261219.json')
+    control = read_json(native.ART / 'metax_provider_dynamic_qkvz_correctness_20261219.json')
+    require(bench['correctness_report_sha256'] == control['original_sha256']
+            and len(bench['projections']) == len(control['projections']) == 4, 'provider controls')
+    for name, p, ref in zip('qkvz', bench['projections'], control['projections']):
+        trial, = p['attempts']
+        require(p['projection'] == ref['projection'] == f'model.language_model.layers.0.linear_attn.in_proj_{name}'
+                and p['decoded_sha256']['bf16'] == ref['decoded_sha256']
+                and set(trial['checks']) == set(qwen_agent.ROWS)
+                and all(c['exact'] and c['output_sha256'] == c['baseline_output_sha256']
+                        and c['native_weight_sha256'] == ref['decoded_sha256'] for c in trial['checks'].values())
+                and not trial['accepted'] and p['winner'] == p['baseline'], 'C500 ' + name)
+        a, b = samples(trial['baseline_us']), samples(trial['candidate_us'])
+        require(a == trial['baseline_median_us'] and b == trial['candidate_median_us']
+                and _judge(trial.copy()) == trial['reason'] == 'row_regression', 'provider verdict')
+        if name == 'q':
+            print(f"C500 provider, Q M=1: {a['1']:.2f} -> {b['1']:.2f} us, rejected")
+
+    pair = read_json(native.ART / 'edge_w4_pair_20261224_r2/summary.json')
+    require(pair['winner'] == pair['baseline'] and [t['seed'] for t in pair['trials']] == list(native.SUITES),
+            'QKV + Z coverage')
+    for t in pair['trials']:
+        a, b = t['checks']['baseline'], t['checks']['candidate']
+        require(len(a) == len(b) == 4 and all(c['all_passed'] for c in a + b)
+                and [c['projection'] for c in a] == [c['projection'] for c in b]
+                and any(x['result_sha256'] != y['result_sha256'] for x, y in zip(a, b))
+                and not t['exact'] and not t['accepted'] and t['reason'] == 'correctness_failed', 'QKV + Z outputs')
+        for key in ('baseline_us', 'candidate_us'):
+            samples(t[key])
+        _judge(t)
+        require(t['latency_reduction'] < 0, 'QKV + Z slowdown')
+        print(f"QKV + Z seed {t['seed']}: unequal output hashes, latency up {-t['latency_reduction']:.2%}")
+
+
 def main():
+    loading(tuning())
+    projections()
+    rejected_candidates()
     config, evidence = text.setup()
     for seed in native.SUITES:
         folder = native.ART / 'edge_w4_mlp_20261224' / str(seed)

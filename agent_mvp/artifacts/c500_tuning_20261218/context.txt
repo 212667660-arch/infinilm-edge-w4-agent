@@ -1,0 +1,30 @@
+Qwen3.8-27B W4 model.language_model.layers.3.self_attn.k_proj, K,N=[5120, 1024], group=128, MetaX C500.
+InfiniLM awq.cpp and w4_marlin_adapter.cpp:
+descs.push_back({"qweight", {in_features, out_features / packing_num}, infinilm::runtime::DataType::kInt32, awq_tp_dim, tp_rank, tp_size});
+descs.push_back({"scales", {groups, out_features}, dtype, table_tp_dim, table_rank, table_size});
+descs.push_back({"qzeros", {groups, out_features / packing_num}, infinilm::runtime::DataType::kInt32, table_tp_dim, table_rank, table_size});
+require(runtime.device().type() == infinilm::runtime::Device::Type::kNvidia, "W4 Marlin requires NVIDIA; no fallback");
+Standalone Triton C500 kernel from c500_awq.py:
+@triton.jit
+def _unpack(W, Z, S, Out, N: tl.constexpr, B: tl.constexpr):
+    # Raw InfiniLM AWQ GEMM, contiguous K x N. N is divisible by 8.
+    i = tl.program_id(0) * B + tl.arange(0, B)
+    col = i % N
+    group = (i // (128 * N)) * N + col
+    shift = ((col % 2) * 4 + (col % 8) // 2) * 4
+    q = (tl.load(W + i // 8) >> shift) & 15
+    z = (tl.load(Z + group // 8) >> shift) & 15
+    scale = tl.load(S + group).to(tl.float32)
+    tl.store(Out + i, (q - z).to(tl.float32) * scale)
+
+
+def fused(w, z, s, block):
+    k, n = w.size(0), s.size(1)
+    if k * n % block:
+        raise ValueError("block must divide the full AWQ projection")
+    out = s.new_empty((k, n))
+    _unpack[(k * n // block,)](w, z, s, out, n, block)
+    return out
+Measured unpack medians (us, default warps): {'triton_512': 41.655, 'triton_1024': 27.517, 'triton_2048': 32.267}.
+Baseline block=1024, default warps, rechecked unpack 27.465 us, unpack + BF16 matmul (rows to us) {'1': 46.7953, '16': 48.70155, '128': 59.84365}.
+Evidence SHA256 07b039bbf4e3000e8016c57bbc75601702c07243b75cc14f504f3775a08fdf32

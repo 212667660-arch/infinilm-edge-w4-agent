@@ -3,3 +3,6 @@
 *.bf16 binary
 *.f32 binary
 *.zip binary
+# Unified diffs encode an empty context line as one space, including at EOF.
+agent_mvp/artifacts/c500_tuning_20261218/tuning/*.diff whitespace=-blank-at-eol,-blank-at-eof
+agent_mvp/infinilm_patch/*.patch whitespace=-blank-at-eol

@@ -1,0 +1,121 @@
+{
+  "scope": "CPU TP=1 metadata only, manually assembled text binding tree; no tensor storage",
+  "native": "Qwen35W4Routes, AWQ/NoneQuantization get_param_layout and split_params, TensorImpl::narrow, ModelWeights bind, state_dict and state_required_keys",
+  "derived": "Layer geometry, names, split ranges and non-linear weights reconstructed from config. C500 provides AWQ shapes and QKV ranges; dtypes checked against CT headers and AWQ convention.",
+  "command": "python -B agent_mvp/infinilm_patch/mixed_layout.py",
+  "upstream": "a9bb25572831ecc299b6f3c8af178f4e62970c8f",
+  "build": {
+    "msvc": "14.44.35207",
+    "windows_sdk": "10.0.26100.0",
+    "cpp_standard": 17,
+    "pins": {
+      "InfiniCore": "e07694209d2806308a93bd6225e5f333b0465d7b",
+      "InfiniRT": "9efe3996ead72121413e17ea9edc0832a6316e64",
+      "InfiniOps": "fee8bdd5db4c6cff61b9e45002edb59a63d38dcc",
+      "InfiniCCL": "41d3cd01eecad1a4cd43f411630283d274e4759d"
+    },
+    "compiled_units": [
+      "awq.cpp",
+      "view.cc",
+      "memory.cc",
+      "dtype.cc",
+      "host.cpp",
+      "mixed_layout.cpp"
+    ],
+    "host_sha256": "03a04880bf065782df9b44d20842853d08a7c560319c76943aa9b78b7d1d4a34",
+    "throwing_stubs": [
+      "W4Execution::prepare",
+      "BaseQuantization::forward_allreduce",
+      "NoneQuantization::forward",
+      "NoneQuantization::process_weights_after_loading"
+    ]
+  },
+  "revision": "687c9f992120467f0b0a1b026697b3588921eee0",
+  "patch_sha256": "b42b9274e7b97d18153a1b5939ef0c868f02c17133b827e53d06f07922fbb419",
+  "config_sha256": "9fe6e90775f4cb7a69e33ab956d971d4cddb571b335f59359061212a41f02b83",
+  "probe_sha256": "b296983fd8955b3196b296b21fd0a8ef7abf273bd270e0edf2c09c675468cc6c",
+  "script_sha256": "040d5081e50b0e6c921ef792f73c85ee6fb0d10b0fac6ece3b5feff2bc22afc9",
+  "plan_sha256": "ebaf911d6187432cc2bb38a067dea49efd07cf7a523c191008dce22058a1a313",
+  "source_sha256": {
+    "config.json": "7d122aac0d58de8903e59257fd11486d6b908de28e3043472c6973e82ace5ae3",
+    "model-00001-of-00003.safetensors.header": "fe611673115385782f433d6dd8498e107dd3ee4929b604a6b8f827e52c4384d3",
+    "model-00002-of-00003.safetensors.header": "6b6b3debaeb109d07cb671655f2891f36234130e49cca344bfd792ad4a45eddf",
+    "model.safetensors.index.json": "5affa72bde4dfda4334ecc73ec9b99122d4222df9b4ecc9216d691e618adcb5e"
+  },
+  "c500_report_sha256": "2e5adb6fd5bdc5ef3d170fc0e7081d4ecbff7fd5dc0d7d44dfe6ac1e5bafb078",
+  "source_slots": 851,
+  "c500_modules": 346,
+  "c500_qkv_offsets_matched": 423,
+  "metadata_keys_matched": 1827,
+  "logical_payload_bytes": 20081978368,
+  "awq_keys": 1320,
+  "awq_split_views": 801,
+  "config_derived_non_linear_keys": 354,
+  "dense_linear_keys": 153,
+  "dense_split_views": 53,
+  "state_metadata_sha256": "d9f8f2474a21961917c2d7a19540d97b2adde8677482c5f005ae6d6413e45d55",
+  "examples": {
+    "model.language_model.layers.0.linear_attn.in_proj_k.weight": {
+      "bytes": 20971520,
+      "dtype": "BF16",
+      "offset_bytes": 20971520,
+      "shape": [
+        2048,
+        5120
+      ],
+      "strides": [
+        5120,
+        1
+      ]
+    },
+    "model.language_model.layers.1.linear_attn.in_proj_v.qzeros": {
+      "bytes": 122880,
+      "dtype": "I32",
+      "offset_bytes": 2048,
+      "shape": [
+        40,
+        768
+      ],
+      "strides": [
+        1280,
+        1
+      ]
+    },
+    "model.language_model.layers.1.mlp.up_proj.qweight": {
+      "bytes": 44564480,
+      "dtype": "I32",
+      "offset_bytes": 8704,
+      "shape": [
+        5120,
+        2176
+      ],
+      "strides": [
+        4352,
+        1
+      ]
+    },
+    "model.language_model.layers.3.self_attn.v_proj.weight": {
+      "bytes": 10485760,
+      "dtype": "BF16",
+      "offset_bytes": 136314880,
+      "shape": [
+        1024,
+        5120
+      ],
+      "strides": [
+        5120,
+        1
+      ]
+    }
+  },
+  "mismatches_detected": [
+    "omit_layer1_w4_z",
+    "increase_mlp_width"
+  ],
+  "engine_linked": false,
+  "model_constructed": false,
+  "weights_loaded": false,
+  "payload_hashes_recomputed": false,
+  "w4_forward": false,
+  "edge_verified": false
+}

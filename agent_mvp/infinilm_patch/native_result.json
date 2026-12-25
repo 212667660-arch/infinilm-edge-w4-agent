@@ -1,0 +1,213 @@
+{
+  "scope": "CPU AWQ::get_param_layout for QKV and Z, AWQ::split_params on layer 0 QKV only",
+  "command": "python -B agent_mvp/infinilm_patch/native_verify.py",
+  "upstream": "a9bb25572831ecc299b6f3c8af178f4e62970c8f",
+  "pins": {
+    "InfiniCore": "e07694209d2806308a93bd6225e5f333b0465d7b",
+    "InfiniRT": "9efe3996ead72121413e17ea9edc0832a6316e64",
+    "InfiniOps": "fee8bdd5db4c6cff61b9e45002edb59a63d38dcc",
+    "InfiniCCL": "41d3cd01eecad1a4cd43f411630283d274e4759d"
+  },
+  "patch_sha256": "5bb2ea431fafae8ad64477a9717455fc8c53edfa179caa5d73249140d306db20",
+  "build": {
+    "msvc": "14.44.35207",
+    "windows_sdk": "10.0.26100.0",
+    "cpp_standard": 17,
+    "compiled_object_bytes": {
+      "awq.obj": 492364,
+      "view.obj": 4014836,
+      "memory.obj": 11410,
+      "dtype.obj": 37103,
+      "tensor.obj": 4181239,
+      "weights.obj": 560984,
+      "qwen3_next_gated_deltanet.obj": 6870360,
+      "native_awq.obj": 2946920,
+      "host.obj": 530533
+    },
+    "linked_objects": [
+      "awq.obj",
+      "view.obj",
+      "memory.obj",
+      "dtype.obj",
+      "native_awq.obj",
+      "host.obj"
+    ],
+    "patched_delta_compiled": true,
+    "patched_delta_linked": false,
+    "host_subset": "Original stride, from_blob, tensor metadata, accessors, info, storage_span_bytes and Weight(Tensor) bodies",
+    "throwing_stubs": [
+      "W4Execution::prepare",
+      "BaseQuantization::forward_allreduce"
+    ]
+  },
+  "sample_sha256": {
+    "in_proj_qkv_source.safetensors": "f0e2105fea2149875f8cbbd56371dc0f2eb3b3e6c0e877872f382ff925099e88",
+    "in_proj_qkv_awq.safetensors": "9bc30f34763c8599b8a5a670813bd654dd26f72a7eabd52ea13943d650f49204",
+    "in_proj_z_source.safetensors": "447c6f35aff7e691bc1eca8015cff1ac11ea7ad21f784c986ae51363d261a20f",
+    "in_proj_z_awq.safetensors": "8f6fa2ea8ef8bfd3fb15e6325fb4ecc38c4a79b52f53cad29c95f97535faa21d"
+  },
+  "matched": {
+    "k.qweight": {
+      "bytes": 5242880,
+      "offset_bytes": 1024,
+      "shape": [
+        5120,
+        256
+      ],
+      "strides": [
+        1280,
+        1
+      ]
+    },
+    "k.qzeros": {
+      "bytes": 40960,
+      "offset_bytes": 1024,
+      "shape": [
+        40,
+        256
+      ],
+      "strides": [
+        1280,
+        1
+      ]
+    },
+    "k.scales": {
+      "bytes": 163840,
+      "offset_bytes": 4096,
+      "shape": [
+        40,
+        2048
+      ],
+      "strides": [
+        10240,
+        1
+      ]
+    },
+    "q.qweight": {
+      "bytes": 5242880,
+      "offset_bytes": 0,
+      "shape": [
+        5120,
+        256
+      ],
+      "strides": [
+        1280,
+        1
+      ]
+    },
+    "q.qzeros": {
+      "bytes": 40960,
+      "offset_bytes": 0,
+      "shape": [
+        40,
+        256
+      ],
+      "strides": [
+        1280,
+        1
+      ]
+    },
+    "q.scales": {
+      "bytes": 163840,
+      "offset_bytes": 0,
+      "shape": [
+        40,
+        2048
+      ],
+      "strides": [
+        10240,
+        1
+      ]
+    },
+    "v.qweight": {
+      "bytes": 15728640,
+      "offset_bytes": 2048,
+      "shape": [
+        5120,
+        768
+      ],
+      "strides": [
+        1280,
+        1
+      ]
+    },
+    "v.qzeros": {
+      "bytes": 122880,
+      "offset_bytes": 2048,
+      "shape": [
+        40,
+        768
+      ],
+      "strides": [
+        1280,
+        1
+      ]
+    },
+    "v.scales": {
+      "bytes": 491520,
+      "offset_bytes": 8192,
+      "shape": [
+        40,
+        6144
+      ],
+      "strides": [
+        10240,
+        1
+      ]
+    },
+    "z.qweight": {
+      "bytes": 15728640,
+      "offset_bytes": 0,
+      "shape": [
+        5120,
+        768
+      ],
+      "strides": [
+        768,
+        1
+      ]
+    },
+    "z.qzeros": {
+      "bytes": 122880,
+      "offset_bytes": 0,
+      "shape": [
+        40,
+        768
+      ],
+      "strides": [
+        768,
+        1
+      ]
+    },
+    "z.scales": {
+      "bytes": 491520,
+      "offset_bytes": 0,
+      "shape": [
+        40,
+        6144
+      ],
+      "strides": [
+        6144,
+        1
+      ]
+    }
+  },
+  "rejected": [
+    [
+      "invalid_group",
+      "W4 raw checkpoint layout/TP/group/packing invalid"
+    ],
+    [
+      "misaligned",
+      "W4 fused raw output slice must align packed eight-nibble boundary"
+    ],
+    [
+      "out_of_range",
+      "W4 fused raw output slice must align packed eight-nibble boundary"
+    ]
+  ],
+  "total_bytes": 43581440,
+  "w4_forward": false,
+  "full_model_loaded": false,
+  "edge_verified": false
+}

@@ -1,0 +1,133 @@
+{
+  "started": "2026-12-18T12:56:36.681844+00:00",
+  "device": "MetaX C500",
+  "python": "3.12.11 | packaged by conda-forge | (main, Jun  4 2025, 14:45:31) [GCC 13.3.0]",
+  "torch": "2.8.0+metax3.7.1.3",
+  "triton": "3.0.0",
+  "projection": "model.language_model.layers.3.self_attn.k_proj",
+  "shape": [
+    5120,
+    1024
+  ],
+  "group_size": 128,
+  "rows": [
+    1,
+    16,
+    128
+  ],
+  "rounds": 9,
+  "repeats": 20,
+  "warmup": 10,
+  "proposal_rounds": 2,
+  "min_gain": 0.03,
+  "max_relative_l2": 0.01,
+  "decoded_sha256": {
+    "fp32": "4c023907be3c0a7c4aa0210d9e7e43494fa6d84202f316eb2986111fa47c9c31",
+    "bf16": "b2d85941bcb0743916debd3ede692d9fb9e84cc4c720821b88af559f7d403bc7"
+  },
+  "context_sha256": "2ff43e25043b9d45da3ae43313f9884b11e13a52504b90c8f8cf675a880ef098",
+  "sha256": {
+    "infinilm_awq.safetensors": "bc3fc2a151863249f1d98a431717de4ccc824d583b9621dfc03a1f37e80670c6",
+    "reference.json": "ee307672b8895aa26daaa55a9f320ad126626f6929a3c515ea5a469c4b310af7",
+    "c500_awq.py": "f27d301eb4de992a581bcd6e7890ad075b03f83ee608683b2bb436550e2e1b64",
+    "c500_tune.py": "3533c747c13a223b3195b9082ecbcc48928cdc9e91fff5f25e84705a11373b44",
+    "qwen_agent.py": "8ca0c7500084659002a7730c3cfd00cf325045d76373ef5d9ad698d26821a569",
+    "w4_search.py": "45f85111fc2ae7dde3891c275ba201241008e7289ee25e60ce5079ad82f523cc",
+    "agent_loop.py": "fd5807c5ab93ea2983dec48211e60abdb9ce797515a2f618af77a4189aebf675"
+  },
+  "evaluations": [
+    {
+      "name": "triton_1024_w2",
+      "seed": 44,
+      "block": 1024,
+      "exact": true,
+      "sha256": "7a1f9c5e1c95cbd976c41dc0476589508a832ef10a6d39e941fc071ebb153006",
+      "stage": "complete",
+      "checks": {
+        "1": {
+          "input_sha256": "97d070cd24e99190917c3cbecfc0f2213418902c231da65e9d1946bdd8d3fffb",
+          "baseline_sha256": "24282ff45e8a5b8fdbcb14b97df7f6926600458b2d408f07261ccd327905313b",
+          "candidate_sha256": "24282ff45e8a5b8fdbcb14b97df7f6926600458b2d408f07261ccd327905313b",
+          "relative_l2": 0.0021564860362559557
+        },
+        "16": {
+          "input_sha256": "5cae25217568558d557754721831b0c6e878d1b2c0ee742941e7d1df33189eca",
+          "baseline_sha256": "198e16c9c0305bd208f1e32c9f433e4ea699fe81ae357c15686af263d7237328",
+          "candidate_sha256": "198e16c9c0305bd208f1e32c9f433e4ea699fe81ae357c15686af263d7237328",
+          "relative_l2": 0.002131169196218252
+        },
+        "128": {
+          "input_sha256": "78f0c3dc7dd7e8e50634850b551635bf658ac5bf5c5a1977ba0f7eafdd6d9e46",
+          "baseline_sha256": "df62a28346dbf9857de072c382712f3ee42f9a48e7dc44b3294776f05078f5da",
+          "candidate_sha256": "df62a28346dbf9857de072c382712f3ee42f9a48e7dc44b3294776f05078f5da",
+          "relative_l2": 0.0021645063534379005
+        }
+      },
+      "decoded_sha256": "b2d85941bcb0743916debd3ede692d9fb9e84cc4c720821b88af559f7d403bc7",
+      "reason": "accepted"
+    },
+    {
+      "name": "triton_1024_w4",
+      "seed": 45,
+      "block": 1024,
+      "exact": true,
+      "sha256": "8f4f3623d4160e38f9d5e30f44221491b28b76ee02463f34c7f914d956ea951e",
+      "stage": "complete",
+      "checks": {
+        "1": {
+          "input_sha256": "4697f1c50bc25c43b7d2f6d2043af945741417f52e8dcd804aa13ab5fc8000cc",
+          "baseline_sha256": "c86d1ea53fc95c12188f05dd8775e5b1e921a98e58fdbadd3ac9d77875b8d90c",
+          "candidate_sha256": "c86d1ea53fc95c12188f05dd8775e5b1e921a98e58fdbadd3ac9d77875b8d90c",
+          "relative_l2": 0.0020900925155729055
+        },
+        "16": {
+          "input_sha256": "61e8dd9025af7946ddbc2b5c5674c0f5f115e271120e882ae529ccaed04960d5",
+          "baseline_sha256": "5adc51cd4eeab45a2ca4d5f2ec4b0270f48e4c2a35ac2242f2e4eac2cc44a35b",
+          "candidate_sha256": "5adc51cd4eeab45a2ca4d5f2ec4b0270f48e4c2a35ac2242f2e4eac2cc44a35b",
+          "relative_l2": 0.0021900797728449106
+        },
+        "128": {
+          "input_sha256": "169ee2611100798842de023222d791b6dc41b563a1ef84632f8f1c63dd1157e7",
+          "baseline_sha256": "857b69ae8e2616247974ee6427a2525c0e4a81a309816181601cc89a529b3ea0",
+          "candidate_sha256": "857b69ae8e2616247974ee6427a2525c0e4a81a309816181601cc89a529b3ea0",
+          "relative_l2": 0.0021626222878694534
+        }
+      },
+      "decoded_sha256": "b2d85941bcb0743916debd3ede692d9fb9e84cc4c720821b88af559f7d403bc7",
+      "reason": "below_threshold"
+    },
+    {
+      "name": "triton_1024_w2",
+      "seed": 46,
+      "block": 1024,
+      "exact": true,
+      "sha256": "7a1f9c5e1c95cbd976c41dc0476589508a832ef10a6d39e941fc071ebb153006",
+      "stage": "complete",
+      "checks": {
+        "1": {
+          "input_sha256": "143e786cef2779b2a198b3bd404177d9a30b13e9166e178665af2ae6c680f597",
+          "baseline_sha256": "0b7f271a4c637a28ddf857b279694c0d7b0afdb6e02df7f7eefac6bdfec6ce0b",
+          "candidate_sha256": "0b7f271a4c637a28ddf857b279694c0d7b0afdb6e02df7f7eefac6bdfec6ce0b",
+          "relative_l2": 0.0021355675999075174
+        },
+        "16": {
+          "input_sha256": "1211e2f046ae52aed9555c989b16ce0c877df5a561b78de9150e943e3e489b4e",
+          "baseline_sha256": "05769f29c44544f815a80dd8d7115c701427cb2db0e43aeaaf4a318c1823f2f7",
+          "candidate_sha256": "05769f29c44544f815a80dd8d7115c701427cb2db0e43aeaaf4a318c1823f2f7",
+          "relative_l2": 0.0021615764126181602
+        },
+        "128": {
+          "input_sha256": "b55538000c2ae466b447dbcbd61fd0d4c1e6da3d4d4c1ed608c1251fa3129aee",
+          "baseline_sha256": "2b678f9322f198681383577b9741297c16586a2f798f2aa96f45f04ddb0bf8e9",
+          "candidate_sha256": "2b678f9322f198681383577b9741297c16586a2f798f2aa96f45f04ddb0bf8e9",
+          "relative_l2": 0.002162304474040866
+        }
+      },
+      "decoded_sha256": "b2d85941bcb0743916debd3ede692d9fb9e84cc4c720821b88af559f7d403bc7",
+      "reason": "accepted"
+    }
+  ],
+  "winner": "triton_1024_w2",
+  "finished": "2026-12-18T12:56:45.113389+00:00",
+  "result_sha256": "a148dd4a6b6d051ed6f29eada43bc9ecbd446aee36cd29dd9267c37f5ce88c03"
+}

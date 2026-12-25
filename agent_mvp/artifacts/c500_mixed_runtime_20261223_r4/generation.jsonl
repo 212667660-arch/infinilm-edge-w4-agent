@@ -1,0 +1,1 @@
+{"prompt_sha256": "b97eee43617ee64f6cf94caadcf4d50e5a0fe3ac7b22970698dcfb63cc32b93a", "input_tokens": 28, "output_token_ids": [19, 17, 248046], "response": "42", "first_token_s": 1.1009378647431731, "decode_s": 1.1053897505626082, "stopped": true, "matches_ct_control": true}

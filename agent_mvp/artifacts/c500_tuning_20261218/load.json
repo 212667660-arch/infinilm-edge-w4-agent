@@ -1,0 +1,19 @@
+{
+  "parameters": 26895998464,
+  "layers": 64,
+  "slots": 851,
+  "quantized": 346,
+  "revision": "687c9f992120467f0b0a1b026697b3588921eee0",
+  "device": "MetaX C500",
+  "torch": "2.8.0+metax3.7.1.3",
+  "transformers": "5.8.0",
+  "sha256": {
+    "model-00002-of-00003.safetensors": "ae2e138d63147c0851adc22666cc559e80d822258e2374783d30a1dc22110382",
+    "model-00001-of-00003.safetensors": "6eac211c0dae8bbf023e6cd903b5b5bce34add7d6abd19367f90c95ba2a4758a"
+  },
+  "verify_s": 36.57048299815506,
+  "load_s": 28.90850557386875,
+  "allocated_bytes": 20352228352,
+  "runtime_sha256": "5b94afbb1d5370d963a25d691906d219baf7a55d2030516f09e52c56802c5b6a",
+  "decoder_sha256": "0998e2e4f63383a3efd74decbdd1ae7141a55ddfd236d4b4220b3b7aa6cd5cb4"
+}

@@ -1,0 +1,138 @@
+{
+  "scope": "single rev3 native library reused; correctness only; no per-projection timing",
+  "device": "MetaX C500",
+  "torch": "2.8.0+metax3.7.1.3",
+  "ok": true,
+  "library_sha256": "a6271f26dff77dfbf3b8e14f980f62840e90ab65448decc8490f565d0724c3b0",
+  "projections": [
+    {
+      "projection": "model.language_model.layers.0.linear_attn.in_proj_q",
+      "shape": [
+        5120,
+        2048
+      ],
+      "group_size": 128,
+      "scales_dtype": "bfloat16",
+      "independent_cpu_reference": "generic_awq_layout_result.json",
+      "decoded_sha256": "2a0c16f9fcb4ea538c62b6585e3dde58339d6b0562ec2747b7fccdfc49761372",
+      "checks": [
+        {
+          "rows": 1,
+          "native_weight_sha256": "2a0c16f9fcb4ea538c62b6585e3dde58339d6b0562ec2747b7fccdfc49761372",
+          "output_sha256": "1610a7524d0366475b6d8c270041c0646cc68a10f764c83910966fd5f06953ba",
+          "baseline_sha256": "1610a7524d0366475b6d8c270041c0646cc68a10f764c83910966fd5f06953ba",
+          "exact_vs_triton": true,
+          "relative_l2": 0.0021497972775250673,
+          "baseline_relative_l2": 0.0021497972775250673
+        },
+        {
+          "rows": 16,
+          "native_weight_sha256": "2a0c16f9fcb4ea538c62b6585e3dde58339d6b0562ec2747b7fccdfc49761372",
+          "output_sha256": "a817bcdf2fef25ccac41bed6cde1e8e6b1bb9c77692725091b53733b06dcf4e5",
+          "baseline_sha256": "a817bcdf2fef25ccac41bed6cde1e8e6b1bb9c77692725091b53733b06dcf4e5",
+          "exact_vs_triton": true,
+          "relative_l2": 0.0021788531448692083,
+          "baseline_relative_l2": 0.0021788531448692083
+        }
+      ],
+      "ok": true
+    },
+    {
+      "projection": "model.language_model.layers.0.linear_attn.in_proj_k",
+      "shape": [
+        5120,
+        2048
+      ],
+      "group_size": 128,
+      "scales_dtype": "bfloat16",
+      "independent_cpu_reference": "generic_awq_layout_result.json",
+      "decoded_sha256": "d5bfa8de76419c30603ed8b3344431f3e83d41d8da33a47f0e43190811346914",
+      "checks": [
+        {
+          "rows": 1,
+          "native_weight_sha256": "d5bfa8de76419c30603ed8b3344431f3e83d41d8da33a47f0e43190811346914",
+          "output_sha256": "c65072e6b188f554345c58c9dd36ec420af22f9b6f707cd64569db33f4992c09",
+          "baseline_sha256": "c65072e6b188f554345c58c9dd36ec420af22f9b6f707cd64569db33f4992c09",
+          "exact_vs_triton": true,
+          "relative_l2": 0.0022220411337912083,
+          "baseline_relative_l2": 0.0022220411337912083
+        },
+        {
+          "rows": 16,
+          "native_weight_sha256": "d5bfa8de76419c30603ed8b3344431f3e83d41d8da33a47f0e43190811346914",
+          "output_sha256": "8468c2b7142e8251ce31c7fc2ae02fef8c2d57de8ed2bb4f5f713d86b405bfdd",
+          "baseline_sha256": "8468c2b7142e8251ce31c7fc2ae02fef8c2d57de8ed2bb4f5f713d86b405bfdd",
+          "exact_vs_triton": true,
+          "relative_l2": 0.002167697995901108,
+          "baseline_relative_l2": 0.002167697995901108
+        }
+      ],
+      "ok": true
+    },
+    {
+      "projection": "model.language_model.layers.0.linear_attn.in_proj_v",
+      "shape": [
+        5120,
+        6144
+      ],
+      "group_size": 128,
+      "scales_dtype": "bfloat16",
+      "independent_cpu_reference": "generic_awq_layout_result.json",
+      "decoded_sha256": "e2058340eb1345b0f438d1c2c8d9809b15baedf78a626dcb7756746400d94ec8",
+      "checks": [
+        {
+          "rows": 1,
+          "native_weight_sha256": "e2058340eb1345b0f438d1c2c8d9809b15baedf78a626dcb7756746400d94ec8",
+          "output_sha256": "73c71942a7648b058de3f3ae5f67b58c15b83ef00f5870b7b531dbccb9b4c441",
+          "baseline_sha256": "73c71942a7648b058de3f3ae5f67b58c15b83ef00f5870b7b531dbccb9b4c441",
+          "exact_vs_triton": true,
+          "relative_l2": 0.0022158257197588682,
+          "baseline_relative_l2": 0.0022158257197588682
+        },
+        {
+          "rows": 16,
+          "native_weight_sha256": "e2058340eb1345b0f438d1c2c8d9809b15baedf78a626dcb7756746400d94ec8",
+          "output_sha256": "c7432690a1bde237f8784cbc7835fb974a22b225f339387ab2784983b3e7449e",
+          "baseline_sha256": "c7432690a1bde237f8784cbc7835fb974a22b225f339387ab2784983b3e7449e",
+          "exact_vs_triton": true,
+          "relative_l2": 0.002184102078899741,
+          "baseline_relative_l2": 0.002184102078899741
+        }
+      ],
+      "ok": true
+    },
+    {
+      "projection": "model.language_model.layers.0.linear_attn.in_proj_z",
+      "shape": [
+        5120,
+        6144
+      ],
+      "group_size": 128,
+      "scales_dtype": "bfloat16",
+      "independent_cpu_reference": "generic_awq_layout_result.json",
+      "decoded_sha256": "10ecc098f2866b790e536e9ef52a78329431f73daa3040cb82e2997affb1ef41",
+      "checks": [
+        {
+          "rows": 1,
+          "native_weight_sha256": "10ecc098f2866b790e536e9ef52a78329431f73daa3040cb82e2997affb1ef41",
+          "output_sha256": "a494252d6ee5137b2b1f4e5e872519410d16e4862d81a11ee6130149712b5307",
+          "baseline_sha256": "a494252d6ee5137b2b1f4e5e872519410d16e4862d81a11ee6130149712b5307",
+          "exact_vs_triton": true,
+          "relative_l2": 0.002210468053817749,
+          "baseline_relative_l2": 0.002210468053817749
+        },
+        {
+          "rows": 16,
+          "native_weight_sha256": "10ecc098f2866b790e536e9ef52a78329431f73daa3040cb82e2997affb1ef41",
+          "output_sha256": "1e9a13a3c04ea1b95581bfa421bbb218199a4e818baf1a761f029ac2c9378b2d",
+          "baseline_sha256": "1e9a13a3c04ea1b95581bfa421bbb218199a4e818baf1a761f029ac2c9378b2d",
+          "exact_vs_triton": true,
+          "relative_l2": 0.0021763129625469446,
+          "baseline_relative_l2": 0.0021763129625469446
+        }
+      ],
+      "ok": true
+    }
+  ],
+  "original_sha256": "bc3b6783432de237afea63e474ad2a1b9087c7d6cd4be97beb9e8cc1525fcc21"
+}

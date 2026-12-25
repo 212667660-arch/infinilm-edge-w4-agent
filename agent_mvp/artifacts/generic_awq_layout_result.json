@@ -1,0 +1,57 @@
+{
+  "scope": "CPU raw InfiniLM AWQ layout contract",
+  "group_size": 128,
+  "exact_layout_checks": true,
+  "projections": [
+    {
+      "artifact": "infinilm_awq.safetensors",
+      "prefix": "model.language_model.layers.3.self_attn.k_proj",
+      "shape": [
+        5120,
+        1024
+      ],
+      "finite": true,
+      "sha256": "b2d85941bcb0743916debd3ede692d9fb9e84cc4c720821b88af559f7d403bc7"
+    },
+    {
+      "artifact": "in_proj_qkv_awq.safetensors",
+      "prefix": "model.language_model.layers.0.linear_attn.in_proj_k",
+      "shape": [
+        5120,
+        2048
+      ],
+      "finite": true,
+      "sha256": "d5bfa8de76419c30603ed8b3344431f3e83d41d8da33a47f0e43190811346914"
+    },
+    {
+      "artifact": "in_proj_qkv_awq.safetensors",
+      "prefix": "model.language_model.layers.0.linear_attn.in_proj_q",
+      "shape": [
+        5120,
+        2048
+      ],
+      "finite": true,
+      "sha256": "2a0c16f9fcb4ea538c62b6585e3dde58339d6b0562ec2747b7fccdfc49761372"
+    },
+    {
+      "artifact": "in_proj_qkv_awq.safetensors",
+      "prefix": "model.language_model.layers.0.linear_attn.in_proj_v",
+      "shape": [
+        5120,
+        6144
+      ],
+      "finite": true,
+      "sha256": "e2058340eb1345b0f438d1c2c8d9809b15baedf78a626dcb7756746400d94ec8"
+    },
+    {
+      "artifact": "in_proj_z_awq.safetensors",
+      "prefix": "model.language_model.layers.0.linear_attn.in_proj_z",
+      "shape": [
+        5120,
+        6144
+      ],
+      "finite": true,
+      "sha256": "10ecc098f2866b790e536e9ef52a78329431f73daa3040cb82e2997affb1ef41"
+    }
+  ]
+}

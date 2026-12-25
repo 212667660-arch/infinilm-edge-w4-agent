@@ -1,0 +1,26 @@
+{
+  "projection": "model.language_model.layers.3.self_attn.k_proj",
+  "shape": [
+    5120,
+    1024
+  ],
+  "layout": "K,N row-major little-endian",
+  "seed": 42,
+  "ct_exact": true,
+  "bf16": {
+    "sha256": "b2d85941bcb0743916debd3ede692d9fb9e84cc4c720821b88af559f7d403bc7",
+    "output_l2": {
+      "1": 9.264491081237793,
+      "16": 34.23316192626953,
+      "128": 96.03424835205078
+    }
+  },
+  "fp32": {
+    "sha256": "4c023907be3c0a7c4aa0210d9e7e43494fa6d84202f316eb2986111fa47c9c31",
+    "output_l2": {
+      "1": 9.263077735900879,
+      "16": 34.23160171508789,
+      "128": 96.0302505493164
+    }
+  }
+}

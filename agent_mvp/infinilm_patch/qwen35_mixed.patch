@@ -1,0 +1,246 @@
+diff --git a/csrc/config/model_config.hpp b/csrc/config/model_config.hpp
+index c9b95e8..0e4ff16 100644
+--- a/csrc/config/model_config.hpp
++++ b/csrc/config/model_config.hpp
+@@ -3,6 +3,7 @@
+ #include "../layers/rotary_embedding/rope.hpp"
+ #include "../utils.hpp"
+ #include "quant_config.hpp"
++#include "qwen35_w4.hpp"
+ #include <fstream>
+ #include <functional>
+ #include <initializer_list>
+@@ -98,6 +99,24 @@ public:
+         return get_quant_config().get_quantization_method();
+     }
+ 
++    void prepare_qwen35_w4(const std::vector<std::string> &types) {
++        Qwen35W4Routes routes(config_json, types);
++        // Keep the upstream packing, dense-head and unsupported-option checks.
++        if (routes.active() && get_quant_scheme() != quantization::QuantScheme::AWQ_W4A16) {
++            throw std::invalid_argument("Qwen3.5 mixed weights require AWQ W4");
++        }
++        qwen35_w4_ = std::move(routes);
++    }
++
++    std::shared_ptr<quantization::BaseQuantization> projection_quantization(
++        const std::shared_ptr<quantization::BaseQuantization> &method,
++        size_t layer, const char *name, bool legacy = true) const {
++        if (qwen35_w4_.use_global(layer, name, legacy)) {
++            return method;
++        }
++        return std::make_shared<quantization::NoneQuantization>();
++    }
++
+     infinilm::runtime::DataType get_dtype() const;
+     infinilm::quantization::QuantScheme get_quant_scheme() const;
+ 
+@@ -154,6 +173,7 @@ private:
+         std::unordered_map<std::string, std::shared_ptr<infinilm::layers::RoPE>> entries;
+     };
+     nlohmann::json config_json;
++    Qwen35W4Routes qwen35_w4_;
+     std::optional<infinilm::runtime::DataType> kv_cache_dtype_;
+ 
+     infinilm::layers::RoPE::Algo rope_algo_ = infinilm::layers::RoPE::Algo::GPT_NEOX;
+diff --git a/csrc/config/qwen35_w4.hpp b/csrc/config/qwen35_w4.hpp
+new file mode 100644
+index 0000000..e5954f5
+--- /dev/null
++++ b/csrc/config/qwen35_w4.hpp
+@@ -0,0 +1,92 @@
++#pragma once
++
++#include "nlohmann/json.hpp"
++#include <cstddef>
++#include <stdexcept>
++#include <string>
++#include <unordered_set>
++#include <vector>
++
++namespace infinilm::config {
++
++// Exact source module names, before linear_attn.in_proj_qkv is split into
++// three loader keys. A missing manifest preserves the original constructors.
++class Qwen35W4Routes {
++public:
++    Qwen35W4Routes() = default;
++    Qwen35W4Routes(const nlohmann::json &config, const std::vector<std::string> &types) {
++        auto quant = config.find("quantization_config");
++        if (quant == config.end() || !quant->contains("qwen35_w4_modules")) {
++            return;
++        }
++        const auto &q = *quant;
++        if (!config.contains("model_type") || config.at("model_type") != "qwen3_5"
++            || !q.contains("quant_method") || q.at("quant_method") != "awq"
++            || !q.contains("version") || (q.at("version") != "GEMM" && q.at("version") != "gemm")
++            || !q.contains("zero_point") || q.at("zero_point") != true
++            || (!q.contains("bits") && !q.contains("w_bit"))) {
++            throw std::invalid_argument("qwen35_w4_modules requires qwen3_5 AWQ W4 GEMM with zero_point");
++        }
++        const auto check = [&](const char *key, int expected) {
++            if (q.contains(key) && (!q.at(key).is_number_integer() || q.at(key) != expected)) {
++                throw std::invalid_argument(std::string("qwen35_w4_modules requires W4 G128: ") + key);
++            }
++        };
++        check("bits", 4);
++        check("w_bit", 4);
++        check("group_size", 128);
++        check("q_group_size", 128);
++        for (const char *key : {"ignore", "quantize_in_proj_z", "modules_in_block_to_quantize"}) {
++            if (q.contains(key)) {
++                throw std::invalid_argument(std::string("Conflicting qwen35_w4_modules option: ") + key);
++            }
++        }
++        const auto &names = q.at("qwen35_w4_modules");
++        if (!names.is_array() || names.empty()) {
++            throw std::invalid_argument("qwen35_w4_modules must be a nonempty array");
++        }
++        for (const auto &name : names) {
++            if (!name.is_string() || !modules_.insert(name.get<std::string>()).second) {
++                throw std::invalid_argument("qwen35_w4_modules requires distinct strings");
++            }
++        }
++        // All members of one fused BaseLinear must share its quantization.
++        auto unknown = modules_;
++        for (std::size_t i = 0; i < types.size(); ++i) {
++            const auto take = [&](const char *name) { return unknown.erase(path(i, name)); };
++            const auto gate = take("mlp.gate_proj");
++            if (gate != take("mlp.up_proj")) {
++                throw std::invalid_argument("Mixed gate/up precision at layer " + std::to_string(i));
++            }
++            take("mlp.down_proj");
++            if (types[i] == "linear_attention") {
++                take("linear_attn.in_proj_qkv");
++                take("linear_attn.in_proj_z");
++                take("linear_attn.out_proj");
++            } else if (types[i] == "full_attention") {
++                const auto qkv = take("self_attn.q_proj");
++                if (take("self_attn.k_proj") != qkv || take("self_attn.v_proj") != qkv) {
++                    throw std::invalid_argument("Mixed Q/K/V precision at layer " + std::to_string(i));
++                }
++                take("self_attn.o_proj");
++            } else {
++                throw std::invalid_argument("Invalid Qwen3.5 attention type");
++            }
++        }
++        if (!unknown.empty()) {
++            throw std::invalid_argument("Unsupported qwen35_w4_modules entry: " + *unknown.begin());
++        }
++    }
++
++    bool active() const { return !modules_.empty(); }
++    bool use_global(std::size_t layer, const char *name, bool legacy = true) const {
++        return active() ? modules_.count(path(layer, name)) != 0 : legacy;
++    }
++
++private:
++    static std::string path(std::size_t layer, const char *name) {
++        return "model.language_model.layers." + std::to_string(layer) + "." + name;
++    }
++    std::unordered_set<std::string> modules_;
++};
++} // namespace infinilm::config
+diff --git a/csrc/layers/mlp/mlp.cpp b/csrc/layers/mlp/mlp.cpp
+index a5a4800..2c33def 100644
+--- a/csrc/layers/mlp/mlp.cpp
++++ b/csrc/layers/mlp/mlp.cpp
+@@ -12,7 +12,6 @@ namespace infinilm::layers::mlp {
+ MLP::MLP(infinilm::runtime::Runtime &runtime, std::shared_ptr<config::ModelConfig> model_config,
+          size_t layer_idx, const engine::distributed::RankInfo &rank_info,
+          backends::AttentionBackend attention_backend, const layers::moe::EPConfig &ep_config) {
+-    (void)layer_idx;
+     (void)attention_backend;
+     (void)ep_config; // MLP does not consume EP resources.
+     runtime.assertOwnerThread();
+@@ -38,14 +37,16 @@ MLP::MLP(infinilm::runtime::Runtime &runtime, std::shared_ptr<config::ModelConfi
+     }
+     use_bias_ = model_config->get_or<bool>("mlp_bias", false);
+     auto quantization_method = model_config->get_quantization_method();
++    auto gate_up = model_config->projection_quantization(quantization_method, layer_idx, "mlp.gate_proj");
++    auto down = model_config->projection_quantization(quantization_method, layer_idx, "mlp.down_proj");
+     try {
+         auto register_fn = [this](const std::string &n, infinilm::weights::Weight p) { this->bind_weight(n, std::move(p)); };
+         // Failed GateUp construction drains its own still-live BaseLinear parameters before returning an error.
+         gate_up_proj_ = std::make_shared<layers::linear::GateUpParallelLinear>(
+             runtime, hidden_size_, intermediate_size_, "gate_proj", "up_proj", register_fn,
+-            quantization_method, use_bias_, dtype, rank_info);
++            gate_up, use_bias_, dtype, rank_info);
+         down_proj_ = std::make_shared<layers::linear::RowParallelLinear>(
+-            runtime, intermediate_size_, hidden_size_, quantization_method,
++            runtime, intermediate_size_, hidden_size_, down,
+             use_bias_, dtype, rank_info.tp_rank, rank_info.tp_size, rank_info.comm);
+         // Keep the member owner alive if map insertion throws.
+         this->bind_child("down_proj", down_proj_);
+diff --git a/csrc/models/qwen3_5/qwen3_5_attention.cpp b/csrc/models/qwen3_5/qwen3_5_attention.cpp
+index 52d80eb..394f536 100644
+--- a/csrc/models/qwen3_5/qwen3_5_attention.cpp
++++ b/csrc/models/qwen3_5/qwen3_5_attention.cpp
+@@ -103,6 +103,8 @@ Qwen35Attention::Qwen35Attention(infinilm::runtime::Runtime &runtime,
+         throw std::invalid_argument("unsupported kv_quant_scheme");
+     }
+     auto quantization_method = model_config->get_quantization_method();
++    auto qkv_method = model_config->projection_quantization(quantization_method, layer_idx, "self_attn.q_proj");
++    auto out_method = model_config->projection_quantization(quantization_method, layer_idx, "self_attn.o_proj");
+     auto rope_scaling = infinilm::layers::rotary_embedding::make_scaling_config(model_config);
+     construction_owner_ = &runtime;
+     device_ = runtime.device();
+@@ -117,9 +119,9 @@ Qwen35Attention::Qwen35Attention(infinilm::runtime::Runtime &runtime,
+         auto register_fn = [this](const std::string &n, infinilm::weights::Weight p) { this->bind_weight(n, std::move(p)); };
+         qkv_proj_ = std::make_shared<Qwen35FusedQKVLinear>(runtime,
+                                                            hidden, dim, heads, kv, "q_proj", "k_proj", "v_proj", register_fn,
+-                                                           quantization_method, model_config->get_or<bool>("attention_bias", true), dtype, rank_info);
++                                                           qkv_method, model_config->get_or<bool>("attention_bias", true), dtype, rank_info);
+         o_proj_ = std::make_shared<layers::linear::RowParallelLinear>(runtime,
+-                                                                      q, hidden, quantization_method, model_config->get_or<bool>("attention_output_bias", false),
++                                                                      q, hidden, out_method, model_config->get_or<bool>("attention_output_bias", false),
+                                                                       dtype, rank_info.tp_rank, rank_info.tp_size, rank_info.comm);
+         this->bind_child("o_proj", o_proj_);
+         mrope_ = infinilm::layers::rotary_embedding::get_rope(runtime, model_config, dim, rotary,
+diff --git a/csrc/models/qwen3_5/qwen3_5_for_causal_lm.cpp b/csrc/models/qwen3_5/qwen3_5_for_causal_lm.cpp
+index 2228558..e58d8da 100644
+--- a/csrc/models/qwen3_5/qwen3_5_for_causal_lm.cpp
++++ b/csrc/models/qwen3_5/qwen3_5_for_causal_lm.cpp
+@@ -107,6 +107,7 @@ std::shared_ptr<infinilm::config::ModelConfig> prepare_qwen3_5_model_config(std:
+         }
+     }
+     if (model_config->get<std::string>("model_type") == "qwen3_5") {
++        model_config->prepare_qwen35_w4(layer_types);
+         const size_t mid = positive("intermediate_size");
+         (void)product(product(product(mid, 2), hidden), bytes);
+     } else {
+diff --git a/csrc/models/qwen3_next/qwen3_next_gated_deltanet.cpp b/csrc/models/qwen3_next/qwen3_next_gated_deltanet.cpp
+index b9e0493..5ba8b6e 100644
+--- a/csrc/models/qwen3_next/qwen3_next_gated_deltanet.cpp
++++ b/csrc/models/qwen3_next/qwen3_next_gated_deltanet.cpp
+@@ -228,6 +228,9 @@ Qwen3NextGatedDeltaNet::Qwen3NextGatedDeltaNet(
+     local_value_dim_ = value_head_dim_ * local_num_value_heads_;
+     const double rms_norm_eps = model_config->get<double>("rms_norm_eps");
+     auto quantization_method = model_config->get_quantization_method();
++    auto qkv_method = model_config->projection_quantization(quantization_method, layer_idx, "linear_attn.in_proj_qkv");
++    auto z_method = model_config->projection_quantization(quantization_method, layer_idx, "linear_attn.in_proj_z", false);
++    auto out_method = model_config->projection_quantization(quantization_method, layer_idx, "linear_attn.out_proj");
+     try {
+         conv1d_ = std::make_shared<Qwen3NextCausalConv1D>(
+             runtime, model_config, layer_idx, rank_info, attention_backend, ep_config);
+@@ -236,9 +239,9 @@ Qwen3NextGatedDeltaNet::Qwen3NextGatedDeltaNet(
+         in_proj_qkv_ = std::make_shared<layers::linear::QKVParallelLinear>(
+             runtime, hidden_size, linear_key_head_dim, linear_key_head_dim, linear_value_head_dim,
+             linear_num_key_heads, linear_num_key_heads, linear_num_value_heads, false, false, false,
+-            "in_proj_q", "in_proj_k", "in_proj_v", register_fn, quantization_method, dtype, rank_info);
++            "in_proj_q", "in_proj_k", "in_proj_v", register_fn, qkv_method, dtype, rank_info);
+         in_proj_z_ = std::make_shared<layers::linear::ColumnParallelLinear>(
+-            runtime, hidden_size, value_dim, false, dtype, tp_rank, tp_size);
++            runtime, hidden_size, value_dim, z_method, false, dtype, tp_rank, tp_size);
+         this->bind_child("in_proj_z", in_proj_z_);
+         in_proj_a_ = std::make_shared<layers::linear::ColumnParallelLinear>(
+             runtime, hidden_size, linear_num_value_heads, false, dtype, tp_rank, tp_size);
+@@ -253,7 +256,7 @@ Qwen3NextGatedDeltaNet::Qwen3NextGatedDeltaNet(
+         norm_ = std::make_shared<infinilm::layers::RMSNorm>(runtime, linear_value_head_dim, rms_norm_eps, dtype);
+         this->bind_child("norm", norm_);
+         out_proj_ = std::make_shared<layers::linear::RowParallelLinear>(
+-            runtime, value_dim, hidden_size, quantization_method,
++            runtime, value_dim, hidden_size, out_method,
+             false, dtype, rank_info.tp_rank, rank_info.tp_size, rank_info.comm);
+         this->bind_child("out_proj", out_proj_);
+     } catch (...) {

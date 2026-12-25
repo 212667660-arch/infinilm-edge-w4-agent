@@ -1,0 +1,11 @@
+--- baseline.py
++++ triton_1024_w2.py
+@@ -35,7 +35,7 @@
+     if k * n % block:
+         raise ValueError("block must divide the full AWQ projection")
+     out = s.new_empty((k, n))
+-    _unpack[(k * n // block,)](w, z, s, out, n, block)
++    _unpack[(k * n // block,)](w, z, s, out, n, block, num_warps=2)
+     return out
+ 
+ 

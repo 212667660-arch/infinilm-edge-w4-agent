@@ -1,0 +1,318 @@
+{
+  "baseline": "triton_1024",
+  "winner": "triton_1024_w2",
+  "attempts": [
+    {
+      "prompt": "Qwen3.8-27B W4 model.language_model.layers.3.self_attn.k_proj, K,N=[5120, 1024], group=128, MetaX C500.\nInfiniLM awq.cpp and w4_marlin_adapter.cpp:\ndescs.push_back({\"qweight\", {in_features, out_features / packing_num}, infinilm::runtime::DataType::kInt32, awq_tp_dim, tp_rank, tp_size});\ndescs.push_back({\"scales\", {groups, out_features}, dtype, table_tp_dim, table_rank, table_size});\ndescs.push_back({\"qzeros\", {groups, out_features / packing_num}, infinilm::runtime::DataType::kInt32, table_tp_dim, table_rank, table_size});\nrequire(runtime.device().type() == infinilm::runtime::Device::Type::kNvidia, \"W4 Marlin requires NVIDIA; no fallback\");\nStandalone Triton C500 kernel from c500_awq.py:\n@triton.jit\ndef _unpack(W, Z, S, Out, N: tl.constexpr, B: tl.constexpr):\n    # Raw InfiniLM AWQ GEMM, contiguous K x N. N is divisible by 8.\n    i = tl.program_id(0) * B + tl.arange(0, B)\n    col = i % N\n    group = (i // (128 * N)) * N + col\n    shift = ((col % 2) * 4 + (col % 8) // 2) * 4\n    q = (tl.load(W + i // 8) >> shift) & 15\n    z = (tl.load(Z + group // 8) >> shift) & 15\n    scale = tl.load(S + group).to(tl.float32)\n    tl.store(Out + i, (q - z).to(tl.float32) * scale)\n\n\ndef fused(w, z, s, block):\n    k, n = w.size(0), s.size(1)\n    if k * n % block:\n        raise ValueError(\"block must divide the full AWQ projection\")\n    out = s.new_empty((k, n))\n    _unpack[(k * n // block,)](w, z, s, out, n, block)\n    return out\nMeasured unpack medians (us, default warps): {'triton_512': 41.655, 'triton_1024': 27.517, 'triton_2048': 32.267}.\nBaseline block=1024, default warps, rechecked unpack 27.465 us, unpack + BF16 matmul (rows to us) {'1': 46.7953, '16': 48.70155, '128': 59.84365}.\nEvidence SHA256 07b039bbf4e3000e8016c57bbc75601702c07243b75cc14f504f3775a08fdf32\nMinimize unpack + matmul latency with exact outputs. Target speedup >= 3%, no row regression > 3%.\nPrevious trials: []\nChoose an untried combination from {\"block\": [256, 512, 1024, 2048, 4096], \"num_warps\": [1, 2, 4, 8]}. Return only one JSON object with two integer fields block and num_warps. No markdown, code or explanation.",
+      "accepted": true,
+      "response": "{\"block\": 1024, \"num_warps\": 2}",
+      "block": 1024,
+      "num_warps": 2,
+      "name": "triton_1024_w2",
+      "exact": true,
+      "seed": 44,
+      "baseline_us": {
+        "1": [
+          45.1967,
+          45.75245,
+          45.4363,
+          45.5194,
+          48.4121,
+          48.4745,
+          47.8602,
+          45.7646,
+          45.5952
+        ],
+        "16": [
+          46.182,
+          50.016,
+          47.29175,
+          47.29745,
+          47.10335,
+          49.703,
+          49.63355,
+          47.26535,
+          47.38575
+        ],
+        "128": [
+          57.3852,
+          57.73185,
+          57.07505,
+          57.56235,
+          57.9024,
+          58.3097,
+          57.5907,
+          58.03585,
+          57.73115
+        ]
+      },
+      "candidate_us": {
+        "1": [
+          43.2653,
+          43.09735,
+          43.0808,
+          43.20855,
+          43.22025,
+          43.1332,
+          43.24135,
+          42.863,
+          43.2361
+        ],
+        "16": [
+          44.4635,
+          44.59625,
+          44.75275,
+          44.43795,
+          44.93545,
+          44.7505,
+          44.58395,
+          44.33945,
+          44.62325
+        ],
+        "128": [
+          55.92095,
+          56.28995,
+          55.805,
+          54.7412,
+          56.28885,
+          55.56705,
+          55.50225,
+          55.54825,
+          55.528
+        ]
+      },
+      "baseline_median_us": {
+        "1": 45.75245,
+        "16": 47.29745,
+        "128": 57.73115
+      },
+      "candidate_median_us": {
+        "1": 43.20855,
+        "16": 44.59625,
+        "128": 55.56705
+      },
+      "improvement": 0.05167820600766482,
+      "latency_reduction": 0.04913880093022305,
+      "paired_gain": [
+        0.03560152384532511,
+        0.06609609222720247,
+        0.042917099901105926,
+        0.05612493213950365,
+        0.06212280075641474,
+        0.09087753113873576,
+        0.08202819346315482,
+        0.05824910140545714,
+        0.05108365556654748
+      ],
+      "reason": "accepted"
+    },
+    {
+      "prompt": "Qwen3.8-27B W4 model.language_model.layers.3.self_attn.k_proj, K,N=[5120, 1024], group=128, MetaX C500.\nInfiniLM awq.cpp and w4_marlin_adapter.cpp:\ndescs.push_back({\"qweight\", {in_features, out_features / packing_num}, infinilm::runtime::DataType::kInt32, awq_tp_dim, tp_rank, tp_size});\ndescs.push_back({\"scales\", {groups, out_features}, dtype, table_tp_dim, table_rank, table_size});\ndescs.push_back({\"qzeros\", {groups, out_features / packing_num}, infinilm::runtime::DataType::kInt32, table_tp_dim, table_rank, table_size});\nrequire(runtime.device().type() == infinilm::runtime::Device::Type::kNvidia, \"W4 Marlin requires NVIDIA; no fallback\");\nStandalone Triton C500 kernel from c500_awq.py:\n@triton.jit\ndef _unpack(W, Z, S, Out, N: tl.constexpr, B: tl.constexpr):\n    # Raw InfiniLM AWQ GEMM, contiguous K x N. N is divisible by 8.\n    i = tl.program_id(0) * B + tl.arange(0, B)\n    col = i % N\n    group = (i // (128 * N)) * N + col\n    shift = ((col % 2) * 4 + (col % 8) // 2) * 4\n    q = (tl.load(W + i // 8) >> shift) & 15\n    z = (tl.load(Z + group // 8) >> shift) & 15\n    scale = tl.load(S + group).to(tl.float32)\n    tl.store(Out + i, (q - z).to(tl.float32) * scale)\n\n\ndef fused(w, z, s, block):\n    k, n = w.size(0), s.size(1)\n    if k * n % block:\n        raise ValueError(\"block must divide the full AWQ projection\")\n    out = s.new_empty((k, n))\n    _unpack[(k * n // block,)](w, z, s, out, n, block)\n    return out\nMeasured unpack medians (us, default warps): {'triton_512': 41.655, 'triton_1024': 27.517, 'triton_2048': 32.267}.\nBaseline block=1024, default warps, rechecked unpack 27.465 us, unpack + BF16 matmul (rows to us) {'1': 46.7953, '16': 48.70155, '128': 59.84365}.\nEvidence SHA256 07b039bbf4e3000e8016c57bbc75601702c07243b75cc14f504f3775a08fdf32\nMinimize unpack + matmul latency with exact outputs. Target speedup >= 3%, no row regression > 3%.\nPrevious trials: [{\"block\": 1024, \"num_warps\": 2, \"reason\": \"accepted\", \"improvement\": 0.05167820600766482, \"baseline_median_us\": {\"1\": 45.75245, \"16\": 47.29745, \"128\": 57.73115}, \"candidate_median_us\": {\"1\": 43.20855, \"16\": 44.59625, \"128\": 55.56705}}]\nChoose an untried combination from {\"block\": [256, 512, 1024, 2048, 4096], \"num_warps\": [1, 2, 4, 8]}. Return only one JSON object with two integer fields block and num_warps. No markdown, code or explanation.",
+      "accepted": false,
+      "response": "{\"block\": 1024, \"num_warps\": 4}",
+      "block": 1024,
+      "num_warps": 4,
+      "name": "triton_1024_w4",
+      "exact": true,
+      "seed": 45,
+      "baseline_us": {
+        "1": [
+          45.73945,
+          48.6826,
+          48.41365,
+          48.731,
+          48.09965,
+          48.1825,
+          48.38005,
+          48.4644,
+          48.467
+        ],
+        "16": [
+          49.2195,
+          49.91245,
+          49.54525,
+          49.7434,
+          49.3559,
+          49.8338,
+          49.26765,
+          49.6448,
+          49.6425
+        ],
+        "128": [
+          57.2965,
+          58.09045,
+          57.20245,
+          57.7964,
+          57.47495,
+          57.21815,
+          57.1939,
+          57.53425,
+          57.80475
+        ]
+      },
+      "candidate_us": {
+        "1": [
+          46.69415,
+          48.8698,
+          48.7476,
+          48.3534,
+          49.26565,
+          48.66465,
+          48.7279,
+          48.841,
+          48.79215
+        ],
+        "16": [
+          50.53275,
+          50.20805,
+          50.09765,
+          49.2355,
+          50.1383,
+          49.0157,
+          49.76105,
+          49.6563,
+          49.8632
+        ],
+        "128": [
+          57.87795,
+          57.66085,
+          57.68505,
+          57.8127,
+          57.863,
+          58.3346,
+          58.3624,
+          57.6833,
+          57.9442
+        ]
+      },
+      "baseline_median_us": {
+        "1": 48.41365,
+        "16": 49.6425,
+        "128": 57.47495
+      },
+      "candidate_median_us": {
+        "1": 48.7476,
+        "16": 49.8632,
+        "128": 57.863
+      },
+      "improvement": -0.006024650772205931,
+      "latency_reduction": -0.006061167187784378,
+      "paired_gain": [
+        -0.018370798849939307,
+        -0.0003394184078342466,
+        -0.008745591109197481,
+        0.005593250005148098,
+        -0.014856586205811317,
+        -0.005002725700325672,
+        -0.012813087040691729,
+        -0.0034392875939777134,
+        -0.004376130071893636
+      ],
+      "reason": "below_threshold"
+    }
+  ],
+  "final": {
+    "name": "triton_1024_w2",
+    "block": 1024,
+    "num_warps": 2,
+    "exact": true,
+    "seed": 46,
+    "baseline_us": {
+      "1": [
+        48.1677,
+        48.53035,
+        48.5806,
+        48.18065,
+        48.1894,
+        48.0758,
+        47.9085,
+        48.27615,
+        48.13535
+      ],
+      "16": [
+        49.0549,
+        49.7302,
+        49.5015,
+        49.6434,
+        50.0683,
+        49.4349,
+        50.02325,
+        49.7595,
+        49.42145
+      ],
+      "128": [
+        56.9283,
+        57.5604,
+        57.74415,
+        57.2007,
+        57.69905,
+        57.59435,
+        57.6366,
+        58.00575,
+        59.6487
+      ]
+    },
+    "candidate_us": {
+      "1": [
+        43.88875,
+        43.8425,
+        43.8974,
+        43.7535,
+        43.82205,
+        43.62795,
+        43.6862,
+        43.57745,
+        43.61215
+      ],
+      "16": [
+        45.76855,
+        45.2677,
+        45.573,
+        45.1722,
+        45.3799,
+        45.27925,
+        45.2723,
+        45.20215,
+        45.41225
+      ],
+      "128": [
+        55.70275,
+        55.32955,
+        55.3168,
+        55.421,
+        55.12745,
+        55.29645,
+        55.2216,
+        55.6624,
+        55.0696
+      ]
+    },
+    "baseline_median_us": {
+      "1": 48.18065,
+      "16": 49.6434,
+      "128": 57.6366
+    },
+    "candidate_median_us": {
+      "1": 43.7535,
+      "16": 45.27925,
+      "128": 55.3168
+    },
+    "improvement": 0.07697356867409688,
+    "latency_reduction": 0.07147210564216733,
+    "paired_gain": [
+      0.06047638260993993,
+      0.07879548393015079,
+      0.07624327288600097,
+      0.0739750198653657,
+      0.08056120236071096,
+      0.0755972542997354,
+      0.07898628174068412,
+      0.08030489746749558,
+      0.09099268533040927
+    ],
+    "reason": "accepted",
+    "accepted": true
+  },
+  "min_gain": 0.03,
+  "source_sha256": "f27d301eb4de992a581bcd6e7890ad075b03f83ee608683b2bb436550e2e1b64"
+}

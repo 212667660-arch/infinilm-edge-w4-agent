@@ -1,0 +1,34 @@
+{
+  "scope": "Native routing only; key expansion checked in Python",
+  "upstream": "a9bb25572831ecc299b6f3c8af178f4e62970c8f",
+  "patch_sha256": "b42b9274e7b97d18153a1b5939ef0c868f02c17133b827e53d06f07922fbb419",
+  "compiler": "MSVC 14.44.35207",
+  "compiled_units": {
+    "layers/mlp/mlp.cpp": 2454612,
+    "models/qwen3_5/qwen3_5_for_causal_lm.cpp": 4742469,
+    "models/qwen3_5/qwen3_5_attention.cpp": 2551234,
+    "models/qwen3_next/qwen3_next_gated_deltanet.cpp": 9416371
+  },
+  "engine_linked": false,
+  "pins": {
+    "InfiniCore": "e07694209d2806308a93bd6225e5f333b0465d7b",
+    "InfiniRT": "9efe3996ead72121413e17ea9edc0832a6316e64",
+    "InfiniOps": "fee8bdd5db4c6cff61b9e45002edb59a63d38dcc",
+    "InfiniCCL": "41d3cd01eecad1a4cd43f411630283d274e4759d"
+  },
+  "layers": 64,
+  "w4_slots": 346,
+  "dense_slots": 505,
+  "predicted_target_keys": 1827,
+  "predicted_layer_keys": {
+    "0": 16,
+    "1": 32,
+    "3": 19
+  },
+  "invalid_cases_rejected": 25,
+  "alternate_manifest": true,
+  "legacy_policy": true,
+  "model_loaded": false,
+  "w4_forward": false,
+  "edge_verified": false
+}

@@ -1,0 +1,23 @@
+{
+  "scope": "CPU, isolated InfiniLM Torch read and remap",
+  "upstream": "a9bb25572831ecc299b6f3c8af178f4e62970c8f",
+  "loader_sha256": "5918e469e6f40c92ad698dd8d63520587d90fbbe34d51f7899439a605157b2f5",
+  "revision": "687c9f992120467f0b0a1b026697b3588921eee0",
+  "sample_sha256": "7ac1012e122fc6115e4cf9a1ee6ed213866dbaab8de2c8a1b5b71ba046933859",
+  "config_sha256": "9fe6e90775f4cb7a69e33ab956d971d4cddb571b335f59359061212a41f02b83",
+  "slots": 851,
+  "metadata_keys": 1827,
+  "offset_norms": 161,
+  "real_source_fields": 8,
+  "real_loaded_keys": 13,
+  "real_awq_hash_matches": 9,
+  "rejected": [
+    "missing_zero_point",
+    "parent_ignore",
+    "duplicate_target",
+    "wrong_dense_shape",
+    "wrong_ct_shape"
+  ],
+  "native_engine_loaded": false,
+  "edge_w4": false
+}

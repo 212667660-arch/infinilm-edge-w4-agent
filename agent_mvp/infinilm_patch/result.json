@@ -1,0 +1,101 @@
+{
+  "scope": "InfiniLM isolated Python Torch loader and remap, CPU, Qwen3.8-27B layer 0 QKV/Z",
+  "upstream": "a9bb25572831ecc299b6f3c8af178f4e62970c8f",
+  "git_apply_check": true,
+  "patch_sha256": "5bb2ea431fafae8ad64477a9717455fc8c53edfa179caa5d73249140d306db20",
+  "source": "https://huggingface.co/philbert440/Qwen3.8-27B-W4A16-AWQ/resolve/7908d42a71077a5e4dc458f273682b12dfe384a0/model.safetensors",
+  "sha256": {
+    "in_proj_qkv_source.safetensors": "f0e2105fea2149875f8cbbd56371dc0f2eb3b3e6c0e877872f382ff925099e88",
+    "in_proj_qkv_awq.safetensors": "9bc30f34763c8599b8a5a670813bd654dd26f72a7eabd52ea13943d650f49204",
+    "in_proj_z_source.safetensors": "447c6f35aff7e691bc1eca8015cff1ac11ea7ad21f784c986ae51363d261a20f",
+    "in_proj_z_awq.safetensors": "8f6fa2ea8ef8bfd3fb15e6325fb4ecc38c4a79b52f53cad29c95f97535faa21d"
+  },
+  "config": {
+    "model_type": "qwen3_5",
+    "text_config": {
+      "hidden_size": 5120,
+      "linear_key_head_dim": 128,
+      "linear_num_key_heads": 16,
+      "linear_value_head_dim": 128,
+      "linear_num_value_heads": 48
+    },
+    "quantization_config": {
+      "quant_method": "awq",
+      "version": "GEMM",
+      "zero_point": true,
+      "bits": 4,
+      "group_size": 128,
+      "quantize_in_proj_z": true
+    }
+  },
+  "torch": "2.8.0+cpu",
+  "fused_tensors": 6,
+  "upstream_missing": [
+    "model.language_model.layers.0.linear_attn.in_proj_k.qweight",
+    "model.language_model.layers.0.linear_attn.in_proj_k.qzeros",
+    "model.language_model.layers.0.linear_attn.in_proj_k.scales",
+    "model.language_model.layers.0.linear_attn.in_proj_q.qweight",
+    "model.language_model.layers.0.linear_attn.in_proj_q.qzeros",
+    "model.language_model.layers.0.linear_attn.in_proj_q.scales",
+    "model.language_model.layers.0.linear_attn.in_proj_v.qweight",
+    "model.language_model.layers.0.linear_attn.in_proj_v.qzeros",
+    "model.language_model.layers.0.linear_attn.in_proj_v.scales"
+  ],
+  "upstream_unexpected": [
+    "model.language_model.layers.0.linear_attn.in_proj_qkv.qweight",
+    "model.language_model.layers.0.linear_attn.in_proj_qkv.qzeros",
+    "model.language_model.layers.0.linear_attn.in_proj_qkv.scales"
+  ],
+  "patched_tensors_matched": 12,
+  "weights_matched": 83886080,
+  "zeros_matched": 655360,
+  "scales_matched": 655360,
+  "regressions": {
+    "unchanged": [
+      "dense",
+      "non_awq",
+      "already_split",
+      "moe"
+    ],
+    "matched_g128": [
+      "aliases_lowercase",
+      "nested_text_config",
+      "default_group"
+    ],
+    "synthetic_scale_and_zero_rows": {
+      "-1": 1,
+      "32": 160,
+      "64": 80
+    },
+    "rejected": [
+      "qweight.bad_width",
+      "qweight.bad_rows",
+      "qweight.collision",
+      "qzeros.bad_width",
+      "qzeros.bad_rows",
+      "qzeros.collision",
+      "scales.bad_width",
+      "scales.bad_rows",
+      "scales.collision",
+      "config.missing_bits",
+      "config.missing_version",
+      "config.missing_zero_point",
+      "config.wrong_bits",
+      "config.float_bits",
+      "config.conflicting_bits",
+      "config.gemv",
+      "config.symmetric",
+      "config.integer_zero_point",
+      "config.checkpoint_format",
+      "config.packing_format",
+      "config.bad_group",
+      "config.float_group",
+      "config.conflicting_groups",
+      "qzeros.g128_as_g64",
+      "scales.g128_as_g64"
+    ]
+  },
+  "cpp_compiled": false,
+  "native_execution": false,
+  "full_model_loaded": false
+}

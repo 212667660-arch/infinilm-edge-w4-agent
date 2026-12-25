@@ -1,0 +1,84 @@
+diff --git a/csrc/models/qwen3_next/qwen3_next_gated_deltanet.cpp b/csrc/models/qwen3_next/qwen3_next_gated_deltanet.cpp
+--- a/csrc/models/qwen3_next/qwen3_next_gated_deltanet.cpp
++++ b/csrc/models/qwen3_next/qwen3_next_gated_deltanet.cpp
+@@ -237,8 +237,16 @@ Qwen3NextGatedDeltaNet::Qwen3NextGatedDeltaNet(
+             runtime, hidden_size, linear_key_head_dim, linear_key_head_dim, linear_value_head_dim,
+             linear_num_key_heads, linear_num_key_heads, linear_num_value_heads, false, false, false,
+             "in_proj_q", "in_proj_k", "in_proj_v", register_fn, quantization_method, dtype, rank_info);
+-        in_proj_z_ = std::make_shared<layers::linear::ColumnParallelLinear>(
+-            runtime, hidden_size, value_dim, false, dtype, tp_rank, tp_size);
++        // Older AWQ checkpoints may keep Z dense. Only converted W4 Z opts in.
++        if (quantization_method->get_quant_scheme() == infinilm::quantization::QuantScheme::AWQ_W4A16
++            && model_config->get_or<std::string>("model_type", "") == "qwen3_5"
++            && quantization_method->get_config().value("quantize_in_proj_z", false)) {
++            in_proj_z_ = std::make_shared<layers::linear::ColumnParallelLinear>(
++                runtime, hidden_size, value_dim, quantization_method, false, dtype, tp_rank, tp_size);
++        } else {
++            in_proj_z_ = std::make_shared<layers::linear::ColumnParallelLinear>(
++                runtime, hidden_size, value_dim, false, dtype, tp_rank, tp_size);
++        }
+         this->bind_child("in_proj_z", in_proj_z_);
+         in_proj_a_ = std::make_shared<layers::linear::ColumnParallelLinear>(
+             runtime, hidden_size, linear_num_value_heads, false, dtype, tp_rank, tp_size);
+diff --git a/python/infinilm/modeling_utils.py b/python/infinilm/modeling_utils.py
+--- a/python/infinilm/modeling_utils.py
++++ b/python/infinilm/modeling_utils.py
+@@ -909,12 +909,58 @@ def _remap_qwen3_5(state_dict, config, *, defer_tie=False):
+     state_dict = drop_keys(state_dict, ["mtp."])
+     llm_config = config["text_config"]
+     key_dim = llm_config["linear_key_head_dim"] * llm_config["linear_num_key_heads"]
++    quant = config.get("quantization_config", llm_config.get("quantization_config")) or {}
++    awq = config.get("model_type") == "qwen3_5" and quant.get("quant_method") == "awq"
+ 
+     to_drop = []
+     to_add = {}
+     for key, tensor in state_dict.items():
+         if _is_qwen_offset_norm(key):
+             state_dict[key] = _offset_qwen_norm_weight(tensor)
++        elif awq and key.endswith((
++            "linear_attn.in_proj_qkv.qweight",
++            "linear_attn.in_proj_qkv.qzeros",
++            "linear_attn.in_proj_qkv.scales",
++        )):
++            # Match QuantConfig and AWQ::get_param_layout before slicing a shard.
++            bits = [quant[k] for k in ("bits", "w_bit") if k in quant]
++            groups = [quant[k] for k in ("group_size", "q_group_size") if k in quant]
++            group = groups[0] if groups else 128
++            if (
++                not bits or any(type(b) is not int or b != 4 for b in bits)
++                or quant.get("version") not in ("GEMM", "gemm")
++                or quant.get("zero_point") is not True
++                or quant.get("checkpoint_format", "awq") not in ("awq", "GEMM", "gemm")
++                or quant.get("packing_format")
++            ):
++                raise ValueError(f"Invalid AWQ W4 GEMM configuration: {key}")
++            if (
++                group not in (-1, 32, 64, 128)
++                or any(type(g) is not int or g != group for g in groups)
++            ):
++                raise ValueError(f"Invalid AWQ group size: {key}")
++            prefix, field = key.rsplit("in_proj_qkv.", 1)
++            value_dim = llm_config["linear_value_head_dim"] * llm_config["linear_num_value_heads"]
++            # AWQ GEMM packs eight output channels per int32. Scales are unpacked.
++            pack = 1 if field == "scales" else 8
++            hidden = llm_config["hidden_size"]
++            scale_rows = 1 if group == -1 else hidden // group
++            rows = hidden if field == "qweight" else scale_rows
++            if (
++                tensor.ndim != 2 or min(key_dim, value_dim) <= 0
++                or hidden <= 0 or hidden % 128 or tensor.shape[0] != rows
++                or key_dim % 8 or value_dim % 8
++                or tensor.shape[1] * pack != 2 * key_dim + value_dim
++            ):
++                raise ValueError(f"Invalid AWQ linear attention layout: {key}")
++            start = 0
++            for name, width in (("q", key_dim), ("k", key_dim), ("v", value_dim)):
++                output = prefix + f"in_proj_{name}.{field}"
++                if output in state_dict or output in to_add:
++                    raise ValueError(f"Fused weight remap collision: {output}")
++                to_add[output] = tensor.narrow(1, start, width // pack).contiguous()
++                start += width // pack
++            to_drop.append(key)
+         elif key.endswith("linear_attn.in_proj_qkv.weight"):
+             prefix = key[: -len("in_proj_qkv.weight")]
+             if tensor.ndim < 2:

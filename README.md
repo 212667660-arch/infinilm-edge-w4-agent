@@ -15,7 +15,7 @@ python -m pip install -r requirements.txt
 python verify.py
 ```
 
-最后出现 `PASS: offline evidence replay only` 表示保存的证据通过复核。输出中的 `Native patch ... accepted: False` 是预期结果：程序正确拒绝了不稳定的改动。复核会重新计算误差、核对文件摘要、检查反馈历史，并用已保存的计时做出判决，不会重新测量 GPU 性能。
+最后出现 `PASS: offline evidence replay only` 表示保存的证据通过复核。输出中的 `Native patch ... accepted: False` 是预期结果：程序正确拒绝了不稳定的改动。复核使用已记录的模型回复和计时，不会下载权重、启动云主机或重测 GPU 性能。
 
 想在自己的 CPU 上**实际运行一次优化循环**，可再执行：
 
@@ -26,11 +26,26 @@ python -m unittest discover -s agent_mvp -p "test_*.py"
 
 第一条命令生成合成 W4 输入，实测不同解包和分块实现，将候选代码、误差、计时和判决写入 `agent_mvp/artifacts/w4_search/`。硬件和负载会影响选择，`baseline` 表示没有候选稳定胜出。第二条命令覆盖错误输出、缺失样本、篡改反馈及回退逻辑。缺少真实权重切片时跳过两项测试。
 
+## 中期报告与证据对应表
+
+| 报告内容 | 代码与实验记录 | `python verify.py` 复核范围 |
+| --- | --- | --- |
+| 一、二：C500 调参和独立复测 | [模型回复](agent_mvp/artifacts/c500_tuning_20261218/generation.jsonl)、[候选与计时](agent_mvp/artifacts/c500_tuning_20261218/tuning/)、[调参逻辑](agent_mvp/qwen_agent.py) | 用原回复重新生成两个候选和补丁，核对反馈与输出摘要，按 9 轮配对计时重判。`num_warps=2` 入选，4 淘汰；种子 46 复测单个 K 投影延迟下降 **7.1472%**。 |
+| 三：64 层文本模型 | [加载与生成记录](agent_mvp/artifacts/c500_mixed_runtime_20261223_r4/)、[运行入口](agent_mvp/c500_mixed_text.py) | 核对代码摘要、67 个分片、346 个量化线性层、1,320 个 AWQ 和 507 个 BF16 张量的匹配计数。固定题 `19 + 23` 在两次运行中的提示摘要与输出 token 一致，均答 `42`。仅为控制题。 |
+| 三：InfiniLM 权重映射 | [AWQ 补丁](agent_mvp/infinilm_patch/qwen35_awq.patch)、[映射测试](agent_mvp/infinilm_patch/result.json)、[混合布局](agent_mvp/artifacts/mixed_awq/)、[逐模块记录](agent_mvp/artifacts/qwen38_ct_awq_full_verify_20261222.json) | 核对补丁摘要、12 个匹配张量、25 项异常拒绝记录及 346 个模块拆分后的 440 个投影。完整权重比对需自备模型。 |
+| 四：C500 动态解包对照 | [实现](agent_mvp/infinilm_patch/metax_provider/)、[正确性](agent_mvp/artifacts/metax_provider_dynamic_qkvz_correctness_20261219.json)、[配对计时](agent_mvp/artifacts/metax_provider_dynamic_qkvz_benchmark_20261219.json) | 核对 Q、K、V、Z 权重和输出摘要，重算中位数与判决。单行 Q 从 88.62 增至 217.88 μs，保留基线。两份记录删去构建日志，`original_sha256` 对应删减前的文件。 |
+| 五：本机原生 W4 九投影 | [种子 46](agent_mvp/artifacts/edge_w4_suite_20261224/)、[种子 97](agent_mvp/artifacts/edge_w4_suite_20261224_seed97/)、[测试程序](agent_mvp/edge_w4_suite.py) | 从 18 份 `result.json` 汇总 54 组已记录误差并复算计时中位数，最大单行相对 L2 为 0.2558%。不含九投影完整输出和 FP32 参考。 |
+| 五：合并 QKV 和 Z | [配对实验](agent_mvp/edge_w4_pair.py)、[两次判决](agent_mvp/artifacts/edge_w4_pair_20261224_r2/summary.json) | 比较两侧输出摘要，重算延迟分别增加 **0.79%**、**1.75%**。两侧均在数值容差内，但输出未逐字节一致，拒绝合并。 |
+| 五：完整 MLP 链路 | [原生输出、FP32 参考和计时](agent_mvp/artifacts/edge_w4_mlp_20261224/)、[测试程序](agent_mvp/edge_w4_mlp.py) | 从原生 BF16 输出与 FP32 参考直接重算 6 组误差，核对重复输出摘要与计时。 |
+
+**如何读 7.1472%：** 先对 1、16、128 行各取 9 轮延迟中位数，再对三种行数等权平均，最后计算 `1 − 候选平均延迟 / 基线平均延迟`。测量对象是第 4 层（索引 3）的 K 投影解包与 BF16 矩阵乘法，不能外推为整模加速。
+
+**历史版本：** `c500_tuning_20261218/tuning/baseline.py` 是当时的 `c500_awq.py`；`c500_mixed_runtime_20261223_r4/c500_text.py` 是 12 月 23 日使用的版本。归档脚本用于核对源码，主目录版本已继续开发。若在独立环境重建历史运行，请按对应的 `environment.json` 或 `load.json` 选版本。`qwen35_awq.patch` 和 [qwen35_mixed.patch](agent_mvp/infinilm_patch/qwen35_mixed.patch) 分别基于同一上游提交，**分开检验，不叠加应用**。
+
 ## 从提案到判决
 
 | 实验 | 如何验证 | 结果与限制 |
 | --- | --- | --- |
-| [九个投影](agent_mvp/edge_w4_suite.py) 与 [MLP](agent_mvp/edge_w4_mlp.py) | 两个随机种子，1、16、128 行，原生 W4 对照 FP32 | 离线包留有九投影摘要及 MLP 的输出和 FP32 参考，可重算 MLP 的 6 组误差。 |
 | [模型提案](agent_mvp/layer_proposal.py) 与 [反馈](agent_mvp/edge_w4_agent.py) | Qwen 在限定候选中逐轮打分，下一轮读取上轮实测反馈 | 分块 8 因输出或缓存差异拒绝；32、16 依次通过。原始 [三轮请求和判决](agent_mvp/artifacts/edge_w4_decoder_local_20261225_r12_agent/verified.json) 可复核。 |
 | [文本回归](agent_mvp/edge_w4_text.py) | 中文、英文、Python 代码各 8 种前缀 | 固定分块 16 仅 18/24 完全一致。预填超过 16 时回退 64，保留四点卷积，24/24 与本机原版一致。这是针对已发现问题的回归测试。 |
 | [进程复用](agent_mvp/edge_w4_resident.py) | 同一层、同一配置，英文 22 token 的 8 种切分合计，预热后轮换测量 6 轮 | 八个进程 1.972 秒；单进程含加载 1.104 秒；常驻复用 0.514 秒。包括 CPU 状态、通信和校验，不能当作整模吞吐。 |
@@ -42,6 +57,7 @@ python -m unittest discover -s agent_mvp -p "test_*.py"
 ## 代码与环境边界
 
 - 基于 [InfiniLM 固定版本](https://github.com/InfiniTensor/InfiniLM/tree/a9bb25572831ecc299b6f3c8af178f4e62970c8f)。[原生测试入口](native/) 调用 `W4Execution`，使用 NVIDIA Marlin。构建记录对应 RTX 4060 Laptop，单卡测试构建省略未调用的分布式入口。仓库中没有上游完整代码或预编译二进制。
-- 权重来源为 [Qwen3.8-27B-AWQ 社区量化版本](https://www.modelscope.cn/models/bchen61/Qwen3.8-27B-AWQ)，固定修订 `687c9f992120467f0b0a1b026697b3588921eee0`。布局转换代码见 [awq_layout.py](agent_mvp/awq_layout.py) 和 [mixed_awq.py](agent_mvp/mixed_awq.py)。三个 `.public.zip` 仅含 CPU 参考输出、测试激活和结果元数据；原始实验记录保留源包摘要，复核代码另校验公开精简包摘要。
+- 文本推理与本机原生实验使用 [bchen61/Qwen3.8-27B-AWQ](https://www.modelscope.cn/models/bchen61/Qwen3.8-27B-AWQ)，固定修订 `687c9f992120467f0b0a1b026697b3588921eee0`。早期单 K 投影调参、四路映射和动态解包使用 [philbert440/Qwen3.8-27B-W4A16-AWQ](https://huggingface.co/philbert440/Qwen3.8-27B-W4A16-AWQ/tree/7908d42a71077a5e4dc458f273682b12dfe384a0) 的样本。二者都是社区版本。
+- 布局转换代码见 [awq_layout.py](agent_mvp/awq_layout.py) 和 [mixed_awq.py](agent_mvp/mixed_awq.py)。三个 `.public.zip` 仅含 CPU 参考输出、测试激活和结果元数据；原始实验记录保留源包摘要，复核代码另校验公开精简包摘要。
 - 模型选择来自 C500 主机 CPU 对 64 层文本模型的打分，W4 权重在 CPU 上解包为 BF16。该运行环境使用 Transformers 5.17.0，与上面的本机离线复核环境分开。三轮通过请求和响应文件交接。分块回退、进程复用和 C++ 候选规则由开发者实现，模型没有直接生成或执行任意代码。
 - 若需重做原生实验，需另行准备上游源码、固定权重和索引、MSVC/CUDA、InfiniRT、InfiniOps 以及开发机构建依赖。先将 `native/*.cpp` 放入上游 `InfiniLM/test/native/`；[`build_stream.cmd`](_review_build/w4_cuda/build_stream.cmd) 记录开发机所用路径。`--measure` 依赖已准备的 `resident` 对象和两套完整测试输入；公开版默认走离线复核，不含这些本机依赖。
