@@ -1,0 +1,17 @@
+{
+  "device": "NVIDIA GeForce RTX 4060 Laptop GPU, 621.01",
+  "build": {
+    "test_w4_projection.exe": "29559ca6c24fc78356321edc8797ed2156428f1b5f3fc56eae340da15de7e421",
+    "infiniops.dll": "95a17b0699bea4b96400318d72153ce2b372b18c34da12a6e20b0263d8b042a8",
+    "infinirt.dll": "04ac81ccdf9475e2309896181337f98c0d01a9f1050edbc3f89055e8ac4da17d"
+  },
+  "config": [
+    16,
+    true
+  ],
+  "torch": "2.8.0+cpu",
+  "sample_sha256": "12d8cd819ec5c16d6d0ac8323d772eb3a0f48f55f14fcd29411f772c10e7a9b8",
+  "tokenizer_sha256": "06b9509352d2af50381ab2247e083b80d32d5c0aba91c272ca9ff729b6a0e523",
+  "cpu_sha256": "7f751d84bc74e7300e6e979b14cb5a5c3994e3e252dc30962d66b20304f796c9",
+  "stream": true
+}

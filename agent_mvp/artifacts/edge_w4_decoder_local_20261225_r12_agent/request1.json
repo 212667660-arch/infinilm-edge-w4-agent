@@ -1,0 +1,1 @@
+{"prompt": "Optimize CPU state update in a Qwen W4 layer. Prefill lengths 1,4,7,8 then single tokens. Replace grouped conv1d with four taps. Delta-rule chunks pad to block size. Need bitwise equal outputs and caches, then minimize latency. Baseline block 64. Measurements: none. Pick next block: A:64 B:8 C:16 D:32. Reply with one letter only.", "choices": ["A", "B", "C", "D"]}

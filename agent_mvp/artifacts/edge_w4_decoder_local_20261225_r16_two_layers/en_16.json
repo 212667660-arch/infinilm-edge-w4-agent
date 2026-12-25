@@ -1,0 +1,41 @@
+{
+  "ids": [
+    32,
+    2526,
+    3545,
+    682,
+    6973,
+    4779,
+    13,
+    79091,
+    1204,
+    264,
+    1558,
+    628,
+    25147,
+    6575,
+    6326,
+    5134,
+    948,
+    22440,
+    279,
+    1727,
+    3817,
+    13
+  ],
+  "first_sha256": "a2f3ccd1edbfabd4be33d83b097b5330a667b0eef7cf2cfd53ae992d3fb979e5",
+  "sha256": "e331057204e6c83965a36da4f3635b0b68aa90cc24fd277c19e86036bd05b297",
+  "state": [
+    "e3eefed6618b08913aecb1b6e51770ac5e4ce669eb104f67c66c4216d26f0ee9",
+    "1a6f2c69683c0c4f35d0b8f14185d099d1b8ce8906412b89201f59e452cf69ba"
+  ],
+  "gated": [
+    "108eeb271deea81d4c1f137dbce573b1a51e0e99ead367c592f875952a083126",
+    "4f94196e788d9b8490320ba9a2be120e4b15ba4b19ddddc04e9c6970a896660c",
+    "82d12306cba25ada4ca1bb00fdd05caf67d57ee81be32f57539bf443a91fa8a0",
+    "a56bc0a51c9094c75a1bca5349458911dfdc029b704d7989fe63d8d29fa8cadb",
+    "f4d8048be62fe42ff3a81ba1ab6702dc9981814b6ece65fff1731990d623bf31",
+    "b06a75d3ec25924fc28cca10bf51a0410415c9c82eb78770b22a040fc3dec8ba",
+    "aee6faef706dc2dcaf4e19a1f1aa23e2a8db18c1ae3ea585f99a1975124f1a90"
+  ]
+}

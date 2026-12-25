@@ -1,0 +1,10 @@
+{
+  "hypothesis": "把每次 prefill 中的线性求和换成等价的 O(1) 计算，先用正确性再用性能门槛决定是否接受。",
+  "changes": [
+    {
+      "path": "engine.py",
+      "old": "return sum(range(n))",
+      "new": "return n * (n - 1) // 2"
+    }
+  ]
+}

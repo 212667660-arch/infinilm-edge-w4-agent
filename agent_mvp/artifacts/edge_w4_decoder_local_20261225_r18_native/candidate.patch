@@ -1,0 +1,13 @@
+--- a/csrc/layers/quantization/w4_execution.cpp
++++ b/csrc/layers/quantization/w4_execution.cpp
+@@ -43,8 +43,8 @@
+         shape.back() = n_;
+         output = Tensor::empty(runtime, shape, a->dtype());
+         const size_t m = a->numel() / k_;
+-        const auto out_view = output->view({m, n_});
+-        const auto a_view = a->view({m, k_});
++        const auto out_view = output->ndim() == 2 ? output : output->view({m, n_});
++        const auto a_view = a->ndim() == 2 ? a : a->view({m, k_});
+         infinilm::execution::submit<infini::ops::W4MarlinGemm>(
+             runtime, infinilm::execution::RecordingPolicy::HostOnly,
+             infini::ops::Config::Automatic(), a_view, weight_, scales_, zeros_,

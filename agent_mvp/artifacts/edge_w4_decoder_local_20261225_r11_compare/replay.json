@@ -1,0 +1,17 @@
+{
+  "device": "NVIDIA GeForce RTX 4060 Laptop GPU, CUDA driver API 13050 (NVML unavailable)",
+  "build": {
+    "test_w4_projection.exe": "25eac3b0d3b1eaa750591ad124df138bdb4e5031b5b29ae6397b427887da59f1",
+    "infiniops.dll": "95a17b0699bea4b96400318d72153ce2b372b18c34da12a6e20b0263d8b042a8",
+    "infinirt.dll": "04ac81ccdf9475e2309896181337f98c0d01a9f1050edbc3f89055e8ac4da17d"
+  },
+  "config": [
+    16,
+    true
+  ],
+  "torch": "2.8.0+cpu",
+  "transformers": "4.57.6",
+  "threads": 2,
+  "holdout_sha256": "435663b7abe07b736ad938af4f10ebdee19130f1fcf2e8b3df81296fae616c30",
+  "complete": true
+}

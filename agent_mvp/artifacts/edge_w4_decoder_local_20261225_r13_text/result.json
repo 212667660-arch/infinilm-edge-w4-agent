@@ -1,0 +1,955 @@
+{
+  "scope": "Layer 1, real layer-0 activations, local native W4 projections and CPU state",
+  "full_model": false,
+  "contest_edge_verified": false,
+  "model_revision": "687c9f992120467f0b0a1b026697b3588921eee0",
+  "cpu_sha256": "7f751d84bc74e7300e6e979b14cb5a5c3994e3e252dc30962d66b20304f796c9",
+  "winner": [
+    16,
+    true
+  ],
+  "limit": 0.01,
+  "fixed_passed": 18,
+  "guarded_passed": 24,
+  "max_relative_l2": 0.002798134693875909,
+  "max_token_relative_l2": 0.0074733225628733635,
+  "accepted": true,
+  "runs": [
+    {
+      "label": "zh",
+      "length": 27,
+      "prefix": 8,
+      "chunk": 16,
+      "base": {
+        "relative_l2": 0.000852002005558461,
+        "max_abs": 0.0078125,
+        "worst_token_relative_l2": 0.0015913269016891718,
+        "worst_token_index": 12,
+        "exact": true,
+        "changed": 0,
+        "state_equal": true,
+        "gated_equal": true,
+        "passed": true
+      },
+      "winner": {
+        "relative_l2": 0.000852002005558461,
+        "max_abs": 0.0078125,
+        "worst_token_relative_l2": 0.0015913269016891718,
+        "worst_token_index": 12,
+        "exact": true,
+        "changed": 0,
+        "state_equal": true,
+        "gated_equal": true,
+        "passed": true
+      },
+      "guarded": {
+        "relative_l2": 0.000852002005558461,
+        "max_abs": 0.0078125,
+        "worst_token_relative_l2": 0.0015913269016891718,
+        "worst_token_index": 12,
+        "exact": true,
+        "changed": 0,
+        "state_equal": true,
+        "gated_equal": true,
+        "passed": true
+      }
+    },
+    {
+      "label": "zh",
+      "length": 27,
+      "prefix": 1,
+      "chunk": 16,
+      "base": {
+        "relative_l2": 0.0010407507652416825,
+        "max_abs": 0.0625,
+        "worst_token_relative_l2": 0.005297619849443436,
+        "worst_token_index": 6,
+        "exact": true,
+        "changed": 0,
+        "state_equal": true,
+        "gated_equal": true,
+        "passed": true
+      },
+      "winner": {
+        "relative_l2": 0.0010407507652416825,
+        "max_abs": 0.0625,
+        "worst_token_relative_l2": 0.005297619849443436,
+        "worst_token_index": 6,
+        "exact": true,
+        "changed": 0,
+        "state_equal": true,
+        "gated_equal": true,
+        "passed": true
+      },
+      "guarded": {
+        "relative_l2": 0.0010407507652416825,
+        "max_abs": 0.0625,
+        "worst_token_relative_l2": 0.005297619849443436,
+        "worst_token_index": 6,
+        "exact": true,
+        "changed": 0,
+        "state_equal": true,
+        "gated_equal": true,
+        "passed": true
+      }
+    },
+    {
+      "label": "zh",
+      "length": 27,
+      "prefix": 4,
+      "chunk": 16,
+      "base": {
+        "relative_l2": 0.0008536002715118229,
+        "max_abs": 0.0078125,
+        "worst_token_relative_l2": 0.0015876989345997572,
+        "worst_token_index": 12,
+        "exact": true,
+        "changed": 0,
+        "state_equal": true,
+        "gated_equal": true,
+        "passed": true
+      },
+      "winner": {
+        "relative_l2": 0.0008536002715118229,
+        "max_abs": 0.0078125,
+        "worst_token_relative_l2": 0.0015876989345997572,
+        "worst_token_index": 12,
+        "exact": true,
+        "changed": 0,
+        "state_equal": true,
+        "gated_equal": true,
+        "passed": true
+      },
+      "guarded": {
+        "relative_l2": 0.0008536002715118229,
+        "max_abs": 0.0078125,
+        "worst_token_relative_l2": 0.0015876989345997572,
+        "worst_token_index": 12,
+        "exact": true,
+        "changed": 0,
+        "state_equal": true,
+        "gated_equal": true,
+        "passed": true
+      }
+    },
+    {
+      "label": "zh",
+      "length": 27,
+      "prefix": 7,
+      "chunk": 16,
+      "base": {
+        "relative_l2": 0.0008509265608154237,
+        "max_abs": 0.0078125,
+        "worst_token_relative_l2": 0.0015891975490376353,
+        "worst_token_index": 12,
+        "exact": true,
+        "changed": 0,
+        "state_equal": true,
+        "gated_equal": true,
+        "passed": true
+      },
+      "winner": {
+        "relative_l2": 0.0008509265608154237,
+        "max_abs": 0.0078125,
+        "worst_token_relative_l2": 0.0015891975490376353,
+        "worst_token_index": 12,
+        "exact": true,
+        "changed": 0,
+        "state_equal": true,
+        "gated_equal": true,
+        "passed": true
+      },
+      "guarded": {
+        "relative_l2": 0.0008509265608154237,
+        "max_abs": 0.0078125,
+        "worst_token_relative_l2": 0.0015891975490376353,
+        "worst_token_index": 12,
+        "exact": true,
+        "changed": 0,
+        "state_equal": true,
+        "gated_equal": true,
+        "passed": true
+      }
+    },
+    {
+      "label": "zh",
+      "length": 27,
+      "prefix": 15,
+      "chunk": 16,
+      "base": {
+        "relative_l2": 0.0008480772376060486,
+        "max_abs": 0.0078125,
+        "worst_token_relative_l2": 0.0016112236771732569,
+        "worst_token_index": 12,
+        "exact": true,
+        "changed": 0,
+        "state_equal": true,
+        "gated_equal": true,
+        "passed": true
+      },
+      "winner": {
+        "relative_l2": 0.0008480772376060486,
+        "max_abs": 0.0078125,
+        "worst_token_relative_l2": 0.0016112236771732569,
+        "worst_token_index": 12,
+        "exact": true,
+        "changed": 0,
+        "state_equal": true,
+        "gated_equal": true,
+        "passed": true
+      },
+      "guarded": {
+        "relative_l2": 0.0008480772376060486,
+        "max_abs": 0.0078125,
+        "worst_token_relative_l2": 0.0016112236771732569,
+        "worst_token_index": 12,
+        "exact": true,
+        "changed": 0,
+        "state_equal": true,
+        "gated_equal": true,
+        "passed": true
+      }
+    },
+    {
+      "label": "zh",
+      "length": 27,
+      "prefix": 16,
+      "chunk": 16,
+      "base": {
+        "relative_l2": 0.0008471215842291713,
+        "max_abs": 0.0078125,
+        "worst_token_relative_l2": 0.0016112236771732569,
+        "worst_token_index": 12,
+        "exact": true,
+        "changed": 0,
+        "state_equal": true,
+        "gated_equal": true,
+        "passed": true
+      },
+      "winner": {
+        "relative_l2": 0.0008471215842291713,
+        "max_abs": 0.0078125,
+        "worst_token_relative_l2": 0.0016112236771732569,
+        "worst_token_index": 12,
+        "exact": true,
+        "changed": 0,
+        "state_equal": true,
+        "gated_equal": true,
+        "passed": true
+      },
+      "guarded": {
+        "relative_l2": 0.0008471215842291713,
+        "max_abs": 0.0078125,
+        "worst_token_relative_l2": 0.0016112236771732569,
+        "worst_token_index": 12,
+        "exact": true,
+        "changed": 0,
+        "state_equal": true,
+        "gated_equal": true,
+        "passed": true
+      }
+    },
+    {
+      "label": "zh",
+      "length": 27,
+      "prefix": 17,
+      "chunk": 64,
+      "base": {
+        "relative_l2": 0.0008489654865115881,
+        "max_abs": 0.0078125,
+        "worst_token_relative_l2": 0.001608734019100666,
+        "worst_token_index": 12,
+        "exact": true,
+        "changed": 0,
+        "state_equal": true,
+        "gated_equal": true,
+        "passed": true
+      },
+      "winner": {
+        "relative_l2": 0.0008489364990964532,
+        "max_abs": 0.0078125,
+        "worst_token_relative_l2": 0.001608734019100666,
+        "worst_token_index": 12,
+        "exact": false,
+        "changed": 606,
+        "state_equal": false,
+        "gated_equal": false,
+        "passed": false
+      },
+      "guarded": {
+        "relative_l2": 0.0008489654865115881,
+        "max_abs": 0.0078125,
+        "worst_token_relative_l2": 0.001608734019100666,
+        "worst_token_index": 12,
+        "exact": true,
+        "changed": 0,
+        "state_equal": true,
+        "gated_equal": true,
+        "passed": true
+      }
+    },
+    {
+      "label": "zh",
+      "length": 27,
+      "prefix": 27,
+      "chunk": 64,
+      "base": {
+        "relative_l2": 0.0008403350948356092,
+        "max_abs": 0.0078125,
+        "worst_token_relative_l2": 0.001608734019100666,
+        "worst_token_index": 12,
+        "exact": true,
+        "changed": 0,
+        "state_equal": true,
+        "gated_equal": true,
+        "passed": true
+      },
+      "winner": {
+        "relative_l2": 0.0008401938248425722,
+        "max_abs": 0.0078125,
+        "worst_token_relative_l2": 0.001608734019100666,
+        "worst_token_index": 12,
+        "exact": false,
+        "changed": 244,
+        "state_equal": false,
+        "gated_equal": false,
+        "passed": false
+      },
+      "guarded": {
+        "relative_l2": 0.0008403350948356092,
+        "max_abs": 0.0078125,
+        "worst_token_relative_l2": 0.001608734019100666,
+        "worst_token_index": 12,
+        "exact": true,
+        "changed": 0,
+        "state_equal": true,
+        "gated_equal": true,
+        "passed": true
+      }
+    },
+    {
+      "label": "en",
+      "length": 22,
+      "prefix": 8,
+      "chunk": 16,
+      "base": {
+        "relative_l2": 0.0006320468382909894,
+        "max_abs": 0.00390625,
+        "worst_token_relative_l2": 0.0009357791277579963,
+        "worst_token_index": 7,
+        "exact": true,
+        "changed": 0,
+        "state_equal": true,
+        "gated_equal": true,
+        "passed": true
+      },
+      "winner": {
+        "relative_l2": 0.0006320468382909894,
+        "max_abs": 0.00390625,
+        "worst_token_relative_l2": 0.0009357791277579963,
+        "worst_token_index": 7,
+        "exact": true,
+        "changed": 0,
+        "state_equal": true,
+        "gated_equal": true,
+        "passed": true
+      },
+      "guarded": {
+        "relative_l2": 0.0006320468382909894,
+        "max_abs": 0.00390625,
+        "worst_token_relative_l2": 0.0009357791277579963,
+        "worst_token_index": 7,
+        "exact": true,
+        "changed": 0,
+        "state_equal": true,
+        "gated_equal": true,
+        "passed": true
+      }
+    },
+    {
+      "label": "en",
+      "length": 22,
+      "prefix": 1,
+      "chunk": 16,
+      "base": {
+        "relative_l2": 0.0006484951009042561,
+        "max_abs": 0.0078125,
+        "worst_token_relative_l2": 0.0009453557431697845,
+        "worst_token_index": 1,
+        "exact": true,
+        "changed": 0,
+        "state_equal": true,
+        "gated_equal": true,
+        "passed": true
+      },
+      "winner": {
+        "relative_l2": 0.0006484951009042561,
+        "max_abs": 0.0078125,
+        "worst_token_relative_l2": 0.0009453557431697845,
+        "worst_token_index": 1,
+        "exact": true,
+        "changed": 0,
+        "state_equal": true,
+        "gated_equal": true,
+        "passed": true
+      },
+      "guarded": {
+        "relative_l2": 0.0006484951009042561,
+        "max_abs": 0.0078125,
+        "worst_token_relative_l2": 0.0009453557431697845,
+        "worst_token_index": 1,
+        "exact": true,
+        "changed": 0,
+        "state_equal": true,
+        "gated_equal": true,
+        "passed": true
+      }
+    },
+    {
+      "label": "en",
+      "length": 22,
+      "prefix": 4,
+      "chunk": 16,
+      "base": {
+        "relative_l2": 0.0006379058468155563,
+        "max_abs": 0.00390625,
+        "worst_token_relative_l2": 0.001030085957609117,
+        "worst_token_index": 7,
+        "exact": true,
+        "changed": 0,
+        "state_equal": true,
+        "gated_equal": true,
+        "passed": true
+      },
+      "winner": {
+        "relative_l2": 0.0006379058468155563,
+        "max_abs": 0.00390625,
+        "worst_token_relative_l2": 0.001030085957609117,
+        "worst_token_index": 7,
+        "exact": true,
+        "changed": 0,
+        "state_equal": true,
+        "gated_equal": true,
+        "passed": true
+      },
+      "guarded": {
+        "relative_l2": 0.0006379058468155563,
+        "max_abs": 0.00390625,
+        "worst_token_relative_l2": 0.001030085957609117,
+        "worst_token_index": 7,
+        "exact": true,
+        "changed": 0,
+        "state_equal": true,
+        "gated_equal": true,
+        "passed": true
+      }
+    },
+    {
+      "label": "en",
+      "length": 22,
+      "prefix": 7,
+      "chunk": 16,
+      "base": {
+        "relative_l2": 0.0006383014842867851,
+        "max_abs": 0.00390625,
+        "worst_token_relative_l2": 0.0010236813686788082,
+        "worst_token_index": 7,
+        "exact": true,
+        "changed": 0,
+        "state_equal": true,
+        "gated_equal": true,
+        "passed": true
+      },
+      "winner": {
+        "relative_l2": 0.0006383014842867851,
+        "max_abs": 0.00390625,
+        "worst_token_relative_l2": 0.0010236813686788082,
+        "worst_token_index": 7,
+        "exact": true,
+        "changed": 0,
+        "state_equal": true,
+        "gated_equal": true,
+        "passed": true
+      },
+      "guarded": {
+        "relative_l2": 0.0006383014842867851,
+        "max_abs": 0.00390625,
+        "worst_token_relative_l2": 0.0010236813686788082,
+        "worst_token_index": 7,
+        "exact": true,
+        "changed": 0,
+        "state_equal": true,
+        "gated_equal": true,
+        "passed": true
+      }
+    },
+    {
+      "label": "en",
+      "length": 22,
+      "prefix": 15,
+      "chunk": 16,
+      "base": {
+        "relative_l2": 0.0006379433907568455,
+        "max_abs": 0.00390625,
+        "worst_token_relative_l2": 0.0009357791277579963,
+        "worst_token_index": 7,
+        "exact": true,
+        "changed": 0,
+        "state_equal": true,
+        "gated_equal": true,
+        "passed": true
+      },
+      "winner": {
+        "relative_l2": 0.0006379433907568455,
+        "max_abs": 0.00390625,
+        "worst_token_relative_l2": 0.0009357791277579963,
+        "worst_token_index": 7,
+        "exact": true,
+        "changed": 0,
+        "state_equal": true,
+        "gated_equal": true,
+        "passed": true
+      },
+      "guarded": {
+        "relative_l2": 0.0006379433907568455,
+        "max_abs": 0.00390625,
+        "worst_token_relative_l2": 0.0009357791277579963,
+        "worst_token_index": 7,
+        "exact": true,
+        "changed": 0,
+        "state_equal": true,
+        "gated_equal": true,
+        "passed": true
+      }
+    },
+    {
+      "label": "en",
+      "length": 22,
+      "prefix": 16,
+      "chunk": 16,
+      "base": {
+        "relative_l2": 0.0006414384115487337,
+        "max_abs": 0.0078125,
+        "worst_token_relative_l2": 0.0009357791277579963,
+        "worst_token_index": 7,
+        "exact": true,
+        "changed": 0,
+        "state_equal": true,
+        "gated_equal": true,
+        "passed": true
+      },
+      "winner": {
+        "relative_l2": 0.0006414384115487337,
+        "max_abs": 0.0078125,
+        "worst_token_relative_l2": 0.0009357791277579963,
+        "worst_token_index": 7,
+        "exact": true,
+        "changed": 0,
+        "state_equal": true,
+        "gated_equal": true,
+        "passed": true
+      },
+      "guarded": {
+        "relative_l2": 0.0006414384115487337,
+        "max_abs": 0.0078125,
+        "worst_token_relative_l2": 0.0009357791277579963,
+        "worst_token_index": 7,
+        "exact": true,
+        "changed": 0,
+        "state_equal": true,
+        "gated_equal": true,
+        "passed": true
+      }
+    },
+    {
+      "label": "en",
+      "length": 22,
+      "prefix": 17,
+      "chunk": 64,
+      "base": {
+        "relative_l2": 0.0006426100153476,
+        "max_abs": 0.0078125,
+        "worst_token_relative_l2": 0.000944916217122227,
+        "worst_token_index": 7,
+        "exact": true,
+        "changed": 0,
+        "state_equal": true,
+        "gated_equal": true,
+        "passed": true
+      },
+      "winner": {
+        "relative_l2": 0.0006425828905776143,
+        "max_abs": 0.0078125,
+        "worst_token_relative_l2": 0.000944916217122227,
+        "worst_token_index": 7,
+        "exact": false,
+        "changed": 285,
+        "state_equal": false,
+        "gated_equal": false,
+        "passed": false
+      },
+      "guarded": {
+        "relative_l2": 0.0006426100153476,
+        "max_abs": 0.0078125,
+        "worst_token_relative_l2": 0.000944916217122227,
+        "worst_token_index": 7,
+        "exact": true,
+        "changed": 0,
+        "state_equal": true,
+        "gated_equal": true,
+        "passed": true
+      }
+    },
+    {
+      "label": "en",
+      "length": 22,
+      "prefix": 22,
+      "chunk": 64,
+      "base": {
+        "relative_l2": 0.0006449027569033206,
+        "max_abs": 0.0078125,
+        "worst_token_relative_l2": 0.000944916217122227,
+        "worst_token_index": 7,
+        "exact": true,
+        "changed": 0,
+        "state_equal": true,
+        "gated_equal": true,
+        "passed": true
+      },
+      "winner": {
+        "relative_l2": 0.0006450777291320264,
+        "max_abs": 0.0078125,
+        "worst_token_relative_l2": 0.000944916217122227,
+        "worst_token_index": 7,
+        "exact": false,
+        "changed": 535,
+        "state_equal": false,
+        "gated_equal": false,
+        "passed": false
+      },
+      "guarded": {
+        "relative_l2": 0.0006449027569033206,
+        "max_abs": 0.0078125,
+        "worst_token_relative_l2": 0.000944916217122227,
+        "worst_token_index": 7,
+        "exact": true,
+        "changed": 0,
+        "state_equal": true,
+        "gated_equal": true,
+        "passed": true
+      }
+    },
+    {
+      "label": "code",
+      "length": 28,
+      "prefix": 8,
+      "chunk": 16,
+      "base": {
+        "relative_l2": 0.0027976769488304853,
+        "max_abs": 0.25,
+        "worst_token_relative_l2": 0.007466653827577829,
+        "worst_token_index": 13,
+        "exact": true,
+        "changed": 0,
+        "state_equal": true,
+        "gated_equal": true,
+        "passed": true
+      },
+      "winner": {
+        "relative_l2": 0.0027976769488304853,
+        "max_abs": 0.25,
+        "worst_token_relative_l2": 0.007466653827577829,
+        "worst_token_index": 13,
+        "exact": true,
+        "changed": 0,
+        "state_equal": true,
+        "gated_equal": true,
+        "passed": true
+      },
+      "guarded": {
+        "relative_l2": 0.0027976769488304853,
+        "max_abs": 0.25,
+        "worst_token_relative_l2": 0.007466653827577829,
+        "worst_token_index": 13,
+        "exact": true,
+        "changed": 0,
+        "state_equal": true,
+        "gated_equal": true,
+        "passed": true
+      }
+    },
+    {
+      "label": "code",
+      "length": 28,
+      "prefix": 1,
+      "chunk": 16,
+      "base": {
+        "relative_l2": 0.0013828243827447295,
+        "max_abs": 0.125,
+        "worst_token_relative_l2": 0.0074733225628733635,
+        "worst_token_index": 13,
+        "exact": true,
+        "changed": 0,
+        "state_equal": true,
+        "gated_equal": true,
+        "passed": true
+      },
+      "winner": {
+        "relative_l2": 0.0013828243827447295,
+        "max_abs": 0.125,
+        "worst_token_relative_l2": 0.0074733225628733635,
+        "worst_token_index": 13,
+        "exact": true,
+        "changed": 0,
+        "state_equal": true,
+        "gated_equal": true,
+        "passed": true
+      },
+      "guarded": {
+        "relative_l2": 0.0013828243827447295,
+        "max_abs": 0.125,
+        "worst_token_relative_l2": 0.0074733225628733635,
+        "worst_token_index": 13,
+        "exact": true,
+        "changed": 0,
+        "state_equal": true,
+        "gated_equal": true,
+        "passed": true
+      }
+    },
+    {
+      "label": "code",
+      "length": 28,
+      "prefix": 4,
+      "chunk": 16,
+      "base": {
+        "relative_l2": 0.002798134693875909,
+        "max_abs": 0.25,
+        "worst_token_relative_l2": 0.007468594238162041,
+        "worst_token_index": 13,
+        "exact": true,
+        "changed": 0,
+        "state_equal": true,
+        "gated_equal": true,
+        "passed": true
+      },
+      "winner": {
+        "relative_l2": 0.002798134693875909,
+        "max_abs": 0.25,
+        "worst_token_relative_l2": 0.007468594238162041,
+        "worst_token_index": 13,
+        "exact": true,
+        "changed": 0,
+        "state_equal": true,
+        "gated_equal": true,
+        "passed": true
+      },
+      "guarded": {
+        "relative_l2": 0.002798134693875909,
+        "max_abs": 0.25,
+        "worst_token_relative_l2": 0.007468594238162041,
+        "worst_token_index": 13,
+        "exact": true,
+        "changed": 0,
+        "state_equal": true,
+        "gated_equal": true,
+        "passed": true
+      }
+    },
+    {
+      "label": "code",
+      "length": 28,
+      "prefix": 7,
+      "chunk": 16,
+      "base": {
+        "relative_l2": 0.0027976359706372023,
+        "max_abs": 0.25,
+        "worst_token_relative_l2": 0.007467442657798529,
+        "worst_token_index": 13,
+        "exact": true,
+        "changed": 0,
+        "state_equal": true,
+        "gated_equal": true,
+        "passed": true
+      },
+      "winner": {
+        "relative_l2": 0.0027976359706372023,
+        "max_abs": 0.25,
+        "worst_token_relative_l2": 0.007467442657798529,
+        "worst_token_index": 13,
+        "exact": true,
+        "changed": 0,
+        "state_equal": true,
+        "gated_equal": true,
+        "passed": true
+      },
+      "guarded": {
+        "relative_l2": 0.0027976359706372023,
+        "max_abs": 0.25,
+        "worst_token_relative_l2": 0.007467442657798529,
+        "worst_token_index": 13,
+        "exact": true,
+        "changed": 0,
+        "state_equal": true,
+        "gated_equal": true,
+        "passed": true
+      }
+    },
+    {
+      "label": "code",
+      "length": 28,
+      "prefix": 15,
+      "chunk": 16,
+      "base": {
+        "relative_l2": 0.0027962641324847937,
+        "max_abs": 0.25,
+        "worst_token_relative_l2": 0.007466302718967199,
+        "worst_token_index": 13,
+        "exact": true,
+        "changed": 0,
+        "state_equal": true,
+        "gated_equal": true,
+        "passed": true
+      },
+      "winner": {
+        "relative_l2": 0.0027962641324847937,
+        "max_abs": 0.25,
+        "worst_token_relative_l2": 0.007466302718967199,
+        "worst_token_index": 13,
+        "exact": true,
+        "changed": 0,
+        "state_equal": true,
+        "gated_equal": true,
+        "passed": true
+      },
+      "guarded": {
+        "relative_l2": 0.0027962641324847937,
+        "max_abs": 0.25,
+        "worst_token_relative_l2": 0.007466302718967199,
+        "worst_token_index": 13,
+        "exact": true,
+        "changed": 0,
+        "state_equal": true,
+        "gated_equal": true,
+        "passed": true
+      }
+    },
+    {
+      "label": "code",
+      "length": 28,
+      "prefix": 16,
+      "chunk": 16,
+      "base": {
+        "relative_l2": 0.0027960368897765875,
+        "max_abs": 0.25,
+        "worst_token_relative_l2": 0.007466302718967199,
+        "worst_token_index": 13,
+        "exact": true,
+        "changed": 0,
+        "state_equal": true,
+        "gated_equal": true,
+        "passed": true
+      },
+      "winner": {
+        "relative_l2": 0.0027960368897765875,
+        "max_abs": 0.25,
+        "worst_token_relative_l2": 0.007466302718967199,
+        "worst_token_index": 13,
+        "exact": true,
+        "changed": 0,
+        "state_equal": true,
+        "gated_equal": true,
+        "passed": true
+      },
+      "guarded": {
+        "relative_l2": 0.0027960368897765875,
+        "max_abs": 0.25,
+        "worst_token_relative_l2": 0.007466302718967199,
+        "worst_token_index": 13,
+        "exact": true,
+        "changed": 0,
+        "state_equal": true,
+        "gated_equal": true,
+        "passed": true
+      }
+    },
+    {
+      "label": "code",
+      "length": 28,
+      "prefix": 17,
+      "chunk": 64,
+      "base": {
+        "relative_l2": 0.002796458313241601,
+        "max_abs": 0.25,
+        "worst_token_relative_l2": 0.007467013783752918,
+        "worst_token_index": 13,
+        "exact": true,
+        "changed": 0,
+        "state_equal": true,
+        "gated_equal": true,
+        "passed": true
+      },
+      "winner": {
+        "relative_l2": 0.0027964457403868437,
+        "max_abs": 0.25,
+        "worst_token_relative_l2": 0.007467013783752918,
+        "worst_token_index": 13,
+        "exact": false,
+        "changed": 847,
+        "state_equal": false,
+        "gated_equal": false,
+        "passed": false
+      },
+      "guarded": {
+        "relative_l2": 0.002796458313241601,
+        "max_abs": 0.25,
+        "worst_token_relative_l2": 0.007467013783752918,
+        "worst_token_index": 13,
+        "exact": true,
+        "changed": 0,
+        "state_equal": true,
+        "gated_equal": true,
+        "passed": true
+      }
+    },
+    {
+      "label": "code",
+      "length": 28,
+      "prefix": 28,
+      "chunk": 64,
+      "base": {
+        "relative_l2": 0.0027956641279160976,
+        "max_abs": 0.25,
+        "worst_token_relative_l2": 0.007467013783752918,
+        "worst_token_index": 13,
+        "exact": true,
+        "changed": 0,
+        "state_equal": true,
+        "gated_equal": true,
+        "passed": true
+      },
+      "winner": {
+        "relative_l2": 0.0027956871781498194,
+        "max_abs": 0.25,
+        "worst_token_relative_l2": 0.007467013783752918,
+        "worst_token_index": 13,
+        "exact": false,
+        "changed": 1309,
+        "state_equal": false,
+        "gated_equal": false,
+        "passed": false
+      },
+      "guarded": {
+        "relative_l2": 0.0027956641279160976,
+        "max_abs": 0.25,
+        "worst_token_relative_l2": 0.007467013783752918,
+        "worst_token_index": 13,
+        "exact": true,
+        "changed": 0,
+        "state_equal": true,
+        "gated_equal": true,
+        "passed": true
+      }
+    }
+  ]
+}

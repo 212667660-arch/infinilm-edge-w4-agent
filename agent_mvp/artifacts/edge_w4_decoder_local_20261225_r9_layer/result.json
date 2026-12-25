@@ -1,0 +1,100 @@
+{
+  "device": "NVIDIA GeForce RTX 4060 Laptop GPU, CUDA driver API 13050 (NVML unavailable)",
+  "build": {
+    "test_w4_projection.exe": "25eac3b0d3b1eaa750591ad124df138bdb4e5031b5b29ae6397b427887da59f1",
+    "infiniops.dll": "95a17b0699bea4b96400318d72153ce2b372b18c34da12a6e20b0263d8b042a8",
+    "infinirt.dll": "04ac81ccdf9475e2309896181337f98c0d01a9f1050edbc3f89055e8ac4da17d"
+  },
+  "torch": "2.8.0+cpu",
+  "transformers": "4.57.6",
+  "reference_sha256": "acbb53d2daec4f5b4539753259c6b932dc136c5f155dcf9f78fff54e1a2d7260",
+  "relative_l2_limit": 0.01,
+  "model_revision": "687c9f992120467f0b0a1b026697b3588921eee0",
+  "scope": "layer 1 linear attention plus MLP, native W4 projections, CPU state update",
+  "native_w4": true,
+  "full_model": false,
+  "contest_edge_verified": false,
+  "input_sha256": "e16e48ce1a8d904c689de98f61f6163b720b9536e96407c0bc97504838ce2a4d",
+  "reused_search_sha256": "11c97e749de630d17b67ab2922ef81dfbea49432e6efff10bdc071fa5d493425",
+  "applied": {
+    "chunk_size": 16,
+    "conv4": true
+  },
+  "exact_replay": true,
+  "numerical_gate_passed": true,
+  "runs": {
+    "8": {
+      "sha256": "1c8fb949f5a1a3fd7835146b0a1986565adb483e0c4aa117e1c98cce5ff9ccb6",
+      "shape": [
+        8,
+        5120
+      ],
+      "state_sha256": [
+        "e4e8927b1326dfbb6826235fc0bceaa1445400a863e4ebb7d50b74b5f2784ace",
+        "cd81cfef3bc61f7fef2ff8ba21560b703812169dcc18539fd60062aad689ce4d"
+      ],
+      "vs_cpu_reference": {
+        "relative_l2": 0.003152334364131093,
+        "max_abs": 0.125,
+        "worst_token_relative_l2": 0.00788784958422184,
+        "passed": true
+      }
+    },
+    "1": {
+      "sha256": "2005e4c0b1479d6326b88a02af49096873b65e263872d815459961e00b9967ba",
+      "shape": [
+        8,
+        5120
+      ],
+      "state_sha256": [
+        "e4e8927b1326dfbb6826235fc0bceaa1445400a863e4ebb7d50b74b5f2784ace",
+        "bfe405367204885e23b8be726fdca7564db17bedb961849c73ef53029c27a15b"
+      ],
+      "vs_cpu_reference": {
+        "relative_l2": 0.003357481909915805,
+        "max_abs": 0.125,
+        "worst_token_relative_l2": 0.009290375746786594,
+        "passed": true
+      }
+    },
+    "4": {
+      "sha256": "606c683cc3c152104ad0d26e976e30efefbf931398e36a472167336ec4e15c17",
+      "shape": [
+        8,
+        5120
+      ],
+      "state_sha256": [
+        "e4e8927b1326dfbb6826235fc0bceaa1445400a863e4ebb7d50b74b5f2784ace",
+        "fcb183389e16e623ff5145a1189b2ff431a57b40bad49d7d16653a4b33300dad"
+      ],
+      "vs_cpu_reference": {
+        "relative_l2": 0.0031898589804768562,
+        "max_abs": 0.125,
+        "worst_token_relative_l2": 0.00788784958422184,
+        "passed": true
+      }
+    },
+    "7": {
+      "sha256": "90600edcb11939ad89a5b25e7a8ce76a88fc5405ed88cdf44df7cfe9fee33eb8",
+      "shape": [
+        8,
+        5120
+      ],
+      "state_sha256": [
+        "e4e8927b1326dfbb6826235fc0bceaa1445400a863e4ebb7d50b74b5f2784ace",
+        "4fd6355b0547cfc3438cc72459412825ea28b6f0b0a9d28e9a96646a96e00ce7"
+      ],
+      "vs_cpu_reference": {
+        "relative_l2": 0.003147563897073269,
+        "max_abs": 0.125,
+        "worst_token_relative_l2": 0.00788784958422184,
+        "passed": true
+      }
+    }
+  },
+  "negative_cache_reset": {
+    "relative_l2": 0.8927226066589355,
+    "max_abs": 1.447265625,
+    "worst_token_relative_l2": 0.8927226066589355
+  }
+}

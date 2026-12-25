@@ -1,0 +1,13 @@
+{
+  "result_sha256": "f392de2f2fc30e09ec1ff0ba4f08e66a0c9cc92ebb4dc8a44270d8aab0f92233",
+  "streams": 24,
+  "frames": 359,
+  "incremental": 335,
+  "swapped_cache": {
+    "relative_l2": 0.06644049286842346,
+    "max_abs": 0.75,
+    "worst_token_relative_l2": 0.06644049286842346
+  },
+  "full_model": false,
+  "contest_edge_verified": false
+}

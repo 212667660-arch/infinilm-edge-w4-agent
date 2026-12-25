@@ -1,0 +1,4 @@
+{
+  "correctness_command": ["{python}", "demo_engine.py", "correctness"],
+  "performance_command": ["{python}", "demo_engine.py", "performance"]
+}

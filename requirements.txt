@@ -1,0 +1,7 @@
+# Offline replay, Python 3.9. Use the CPU build of torch for a smaller install.
+torch==2.8.0
+numpy==2.0.2
+transformers==4.57.6
+tokenizers==0.22.2
+safetensors==0.7.0
+requests==2.32.5

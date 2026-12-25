@@ -1,0 +1,36 @@
+{
+  "complete": true,
+  "scope": "W4 layer 1: model-ranked choices, measured CPU state updates",
+  "model_revision": "687c9f992120467f0b0a1b026697b3588921eee0",
+  "search_sha256": "11c97e749de630d17b67ab2922ef81dfbea49432e6efff10bdc071fa5d493425",
+  "min_gain": 0.03,
+  "history": [
+    {
+      "letter": "B",
+      "feedback": "block 8 rejected: outputs or cache differ at prefixes 4,7,8",
+      "promoted": false,
+      "rank_sha256": "dd9858d67dc5be9c59d104c2ba1361bd0da454e859b143faef545940b5710b54",
+      "trial_sha256": "970d1f5e553a40f051b0c24985387df06eb71963b006f76020d5a58a640e7e17"
+    },
+    {
+      "letter": "D",
+      "feedback": "block 32 accepted, CPU state speedup 44.081x vs block 64",
+      "promoted": true,
+      "rank_sha256": "cf5f90801b09bc43ea6ca25c8bb7c1ba04b78b1d4ad0236a4d74d05fdaf44d78",
+      "trial_sha256": "68567527974c78ed0cf96692e44aebdd32f2dfed740e81cdf0b40fde9e07082f"
+    },
+    {
+      "letter": "C",
+      "feedback": "block 16 accepted, CPU state speedup 1.198x vs block 32",
+      "promoted": true,
+      "rank_sha256": "a0e20586aeab606da2d46cee008b7d8e0172ba0d4640a6f19e3bce39b4e0e68f",
+      "trial_sha256": "c233c95f91a9c8742b183f800c9e09985a2a98bf2b3fc8368ca4caa7e27cd821"
+    }
+  ],
+  "winner": [
+    16,
+    true
+  ],
+  "full_model": false,
+  "contest_edge_verified": false
+}

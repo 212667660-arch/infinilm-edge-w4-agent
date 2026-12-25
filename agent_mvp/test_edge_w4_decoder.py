@@ -1,0 +1,145 @@
+"""Offline evidence checks: no GPU, network or re-timing required."""
+import json
+import shutil
+import tempfile
+import unittest
+from pathlib import Path
+
+import torch
+
+import edge_w4_decoder as decoder
+
+
+class DecoderReplayTest(unittest.TestCase):
+    def test_native_replay_requires_complete_pairs_and_correct_outputs(self):
+        import edge_w4_native_agent as native
+        if not (native.OUTPUT / 'result.json').exists():
+            self.skipTest('r18 evidence not installed')
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'samples.json'
+            shutil.copy(native.OUTPUT / 'candidate.patch', tmp)
+            shutil.copy(native.OUTPUT / 'samples.json', path)
+            self.assertEqual(native.audit(Path(tmp)), json.loads((native.OUTPUT / 'result.json').read_bytes()))
+            for edit in (lambda runs: runs.pop(), lambda runs: runs[1].update(sha256='0' * 64)):
+                data = json.loads((native.OUTPUT / 'samples.json').read_bytes())
+                edit(data['records'][-1]['runs'])
+                decoder.write_json(path, data)
+                with self.assertRaises(ValueError):
+                    native.audit(Path(tmp))
+
+    def test_resident_replay_rejects_changed_evidence(self):
+        import edge_w4_resident as resident
+        if not (resident.OUTPUT / 'verified.json').is_file():
+            self.skipTest('r14 evidence not installed')
+        config, evidence = resident.text.setup()
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp) / 'resident'
+            shutil.copytree(resident.OUTPUT, folder)
+            result = resident.audit(folder, config, evidence)
+            self.assertEqual(result, resident.read_json(folder / 'verified.json'))
+            path = folder / 'result.json'
+            original = resident.read_json(path)
+            original['samples_us']['reuse'].pop()
+            decoder.write_json(path, original)
+            with self.assertRaisesRegex(ValueError, 'samples'):
+                resident.audit(folder, config, evidence)
+            with self.assertRaisesRegex(ValueError, 'one token'):
+                decoder.step(None, torch.ones(2, 5120, dtype=torch.bfloat16), {}, config, cache=())
+
+    def test_text_boundary_and_cache(self):
+        import edge_w4_text as text
+        if not (text.OUTPUT / 'result.json').exists():
+            self.skipTest('r13 evidence not installed')
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp) / 'text'
+            shutil.copytree(text.OUTPUT, folder)
+            result = text.audit(folder)
+            self.assertEqual((result['fixed_passed'], result['guarded_passed']), (18, 24))
+            self.assertEqual([r['prefix'] for r in result['runs'] if not r['winner']['exact']],
+                             [17, 27, 17, 22, 17, 28])
+            file = folder / 'zh_guarded.json'
+            edited = json.loads(file.read_bytes())
+            edited['runs'][6]['state'][1] = '0' * 64
+            file.write_text(json.dumps(edited), encoding='utf8')
+            self.assertFalse(text.audit(folder)['accepted'])
+
+    def test_saved_decisions_and_rejection(self):
+        source = decoder.ART / "edge_w4_decoder_local_20261225_r7"
+        if not (source / "result.json").is_file():
+            self.skipTest("local r7 evidence not installed")
+        refs = decoder.references()
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp) / "evidence"
+            shutil.copytree(source, folder)
+            choice, record = decoder.verified_choice(folder, refs)
+            self.assertEqual(choice, [16, True])
+            rejected = record["search"]["trials"][1]
+            for pre in decoder.PREFIXES:
+                def load(name):
+                    return decoder.bf16((folder / f"{name}prefix{pre}.bf16").read_bytes(), 5120)
+                actual = decoder.difference(load("chunk8_"), load(""))
+                self.assertEqual(actual["changed"], 0 if pre == 1 else 1606)
+                self.assertEqual(actual["byte_equal"], rejected["layer_vs_baseline"][str(pre)]["byte_equal"])
+            path = folder / "result.json"
+            original = path.read_bytes()
+            for change in (lambda s: s.update(winner=8), lambda s: s.update(complete=False),
+                           lambda s: s["trials"][1].update(accepted=True),
+                           lambda s: s["trials"][2].pop("recheck"),
+                           lambda s: s["trials"][2]["recheck"]["candidate_us"]["4"].clear(),
+                           lambda s: s["trials"][2]["recheck"]["candidate_us"].update({"1": [1e10]*9})):
+                edited = json.loads(original)
+                change(edited["search"])
+                path.write_text(json.dumps(edited), encoding="utf-8")
+                with self.assertRaises(ValueError):
+                    decoder.verified_choice(folder, refs)
+            path.write_bytes(original)
+            (folder / "prefix4.bf16").write_bytes(b"truncated")
+            with self.assertRaisesRegex(ValueError, "hash mismatch"):
+                decoder.verified_choice(folder, refs)
+
+    def test_one_bad_token_cannot_hide_in_the_average(self):
+        refs = {pre: torch.ones(8, 1) for pre in decoder.PREFIXES}
+        values = {pre: x.clone() for pre, x in refs.items()}
+        values[4][-1] += 0.02
+        row = decoder.assess(values, refs)[4]
+        self.assertLess(row["relative_l2"], decoder.probe.LIMIT)
+        self.assertFalse(row["passed"])
+
+    def test_holdout_replay_rejects_changed_tensor(self):
+        import edge_w4_holdout as holdout
+        prefix = 'edge_w4_decoder_local_20261225_'
+        search, saved, replay = [decoder.ART / (prefix + suffix) for suffix in ('r7', 'r10_holdout', 'r11_compare')]
+        if not (replay / 'result.json').exists():
+            self.skipTest('r11 evidence not installed')
+        with tempfile.TemporaryDirectory() as tmp:
+            copy = Path(tmp) / 'replay'
+            shutil.copytree(replay, copy)
+            result = holdout.audit(search, saved, copy)
+            self.assertTrue(result['accepted'])
+            self.assertEqual(len(result['runs']), 12)
+            path = copy / 'seed401_pre4.bf16'
+            data = bytearray(path.read_bytes())
+            data[0] ^= 1
+            path.write_bytes(data)
+            with self.assertRaisesRegex(ValueError, 'seed401_pre4'):
+                holdout.audit(search, saved, copy)
+
+    def test_layer_proposals_cannot_change_choice_or_ignore_feedback(self):
+        import edge_w4_agent as agent
+        from layer_proposal import request
+        source = decoder.ART / 'edge_w4_decoder_local_20261225_r12_agent'
+        search = decoder.ART / 'edge_w4_decoder_local_20261225_r7'
+        if not (source / 'rank1.json').exists():
+            self.skipTest('Model-ranked evidence not installed')
+        first = agent.read_json(source / 'rank1.json')
+        self.assertEqual(agent.verify_rank(first, request([])), 'B')
+        for patch in (dict(response='C'), dict(control=dict(A=22, B=0, C=1, D=2)),
+                      dict(logits=dict(A=0, B=float('nan'), C=0, D=0)), dict(sources={})):
+            with self.assertRaises(ValueError):
+                agent.verify_rank(dict(first, **patch), request([]))
+        with tempfile.TemporaryDirectory() as temp:
+            folder = Path(temp) / 'session'
+            shutil.copytree(source, folder)
+            (folder / 'request2.json').write_bytes((folder / 'request1.json').read_bytes())
+            with self.assertRaisesRegex(ValueError, 'Stale prompt'):
+                agent.drive(folder, search, 2)

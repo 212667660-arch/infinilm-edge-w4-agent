@@ -1,0 +1,90 @@
+// Native InfiniOps MetaX provider probe, raw AWQ decode + BF16 GEMM.
+// All buffers are owned by the Python caller and submitted on its current stream.
+#include <cstdint>
+#include <cstdio>
+#include <exception>
+#include <stdexcept>
+#include <string>
+#include <common/maca_bfloat16.h>
+#include <mcr/mc_runtime.h>
+#include "native/cuda/metax/ops/gemm/mcblas.h"
+
+namespace {
+__global__ void unpack_awq(const uint32_t* weights, const uint32_t* zeros,
+                           const __maca_bfloat16* scales, __maca_bfloat16* out,
+                           unsigned K, unsigned N, unsigned G) {
+    const uint64_t i = uint64_t(blockIdx.x) * blockDim.x + threadIdx.x;
+    const uint64_t total = uint64_t(K) * N;
+    if (i >= total) return;
+    const unsigned n = static_cast<unsigned>(i % N);
+    const uint64_t group_size = K / G;
+    const uint64_t g = (i / (group_size * N)) * N + n;
+    // AWQ GEMM inverse nibble shifts: 0, 16, 4, 20, 8, 24, 12, 28.
+    const unsigned shift = (n & 1) * 16 + ((n & 7) >> 1) * 4;
+    const int q = int((weights[i / 8] >> shift) & 15u);
+    const int z = int((zeros[g / 8] >> shift) & 15u);
+    out[i] = __float2bfloat16(float(q - z) * __bfloat162float(scales[g]));
+}
+
+int project_awq_impl(void* x, void* w, void* z, void* s, void* expanded, void* y,
+                     void* stream, int rows, int device, int K, int N, int G,
+                     char* error, size_t capacity) noexcept {
+    using namespace infini::ops;
+    try {
+        if (!x || !w || !z || !s || !expanded || !y || rows <= 0 ||
+            device < 0 || K <= 0 || N <= 0 || G <= 0 || N % 8 != 0 || K % G != 0) {
+            throw std::invalid_argument(
+                "Expected non-null buffers, positive dimensions, N % 8 == 0 and K % G == 0");
+        }
+        const uint64_t total = uint64_t(K) * static_cast<unsigned>(N);
+        if (total > UINT32_MAX * 256ull) {
+            throw std::invalid_argument("AWQ projection is too large");
+        }
+        int current = -1;
+        if (mcGetDevice(&current) != mcSuccess || current != device) {
+            throw std::runtime_error("Active MACA device differs from PyTorch");
+        }
+        const unsigned blocks = static_cast<unsigned>((total + 255) / 256);
+        unpack_awq<<<blocks, 256, 0, static_cast<mcStream_t>(stream)>>>(
+            static_cast<const uint32_t*>(w), static_cast<const uint32_t*>(z),
+            static_cast<const __maca_bfloat16*>(s), static_cast<__maca_bfloat16*>(expanded),
+            static_cast<unsigned>(K), static_cast<unsigned>(N), static_cast<unsigned>(G));
+        const auto status = mcGetLastError();
+        if (status != mcSuccess) {
+            throw std::runtime_error("AWQ launch failed " + std::to_string(int(status)));
+        }
+        const Device dev{Device::Type::kMetax, device};
+        const auto m = static_cast<Tensor::Size>(rows);
+        const auto k = static_cast<Tensor::Size>(K);
+        const auto n = static_cast<Tensor::Size>(N);
+        const auto bf16 = DataType::kBFloat16;
+        const Tensor a{x, Tensor::Shape{m, k}, bf16, dev};
+        const Tensor b{expanded, Tensor::Shape{k, n}, bf16, dev};
+        Tensor result{y, Tensor::Shape{m, n}, bf16, dev};
+        Operator<Gemm, Device::Type::kMetax> op(a, b, result);
+        op.set_stream(stream);
+        op(a, b, result);
+        return 0;
+    } catch (const std::exception& e) {
+        std::snprintf(error, capacity, "%s", e.what());
+    } catch (...) {
+        std::snprintf(error, capacity, "Unknown C++ exception");
+    }
+    return 1;
+}
+}  // namespace
+
+extern "C" __attribute__((visibility("default")))
+int project_awq_dynamic(void* x, void* w, void* z, void* s, void* expanded, void* y,
+                        void* stream, int rows, int device, int K, int N, int G,
+                        char* error, size_t capacity) noexcept {
+    return project_awq_impl(x, w, z, s, expanded, y, stream, rows, device, K, N, G,
+                            error, capacity);
+}
+
+extern "C" __attribute__((visibility("default")))
+int project_awq(void* x, void* w, void* z, void* s, void* expanded, void* y,
+                void* stream, int rows, int device, char* error, size_t capacity) noexcept {
+    return project_awq_impl(x, w, z, s, expanded, y, stream, rows, device,
+                            5120, 1024, 128, error, capacity);
+}

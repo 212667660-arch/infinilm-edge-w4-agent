@@ -1,0 +1,5 @@
+# Evidence hashes refer to the exact recorded bytes, including line endings.
+* -text
+*.bf16 binary
+*.f32 binary
+*.zip binary

@@ -1,0 +1,171 @@
+{
+  "chunk_size": 8,
+  "conv4": true,
+  "incumbent": [
+    64,
+    false
+  ],
+  "accepted": false,
+  "reason": "correctness_failed",
+  "mismatches": {
+    "8": [
+      0,
+      2
+    ],
+    "4": [
+      0,
+      6
+    ],
+    "7": [
+      0,
+      3
+    ]
+  },
+  "differences": {
+    "8": {
+      "gated": {
+        "relative_l2": 4.7830449148023035e-06,
+        "max_abs": 6.103515625e-05,
+        "worst_token_relative_l2": 1.946786323969718e-05,
+        "changed": 4,
+        "total": 49152,
+        "byte_equal": false
+      },
+      "history": {
+        "relative_l2": 0.0,
+        "max_abs": 0.0,
+        "worst_token_relative_l2": 0.0,
+        "changed": 0,
+        "total": 30720,
+        "byte_equal": true
+      },
+      "recurrent": {
+        "relative_l2": 5.368521271975624e-08,
+        "max_abs": 1.4901161193847656e-08,
+        "changed": 241576,
+        "total": 786432,
+        "byte_equal": false
+      }
+    },
+    "4": {
+      "gated": {
+        "relative_l2": 4.78275069326628e-06,
+        "max_abs": 6.103515625e-05,
+        "worst_token_relative_l2": 1.946786323969718e-05,
+        "changed": 2,
+        "total": 49152,
+        "byte_equal": false
+      },
+      "history": {
+        "relative_l2": 0.0,
+        "max_abs": 0.0,
+        "worst_token_relative_l2": 0.0,
+        "changed": 0,
+        "total": 30720,
+        "byte_equal": true
+      },
+      "recurrent": {
+        "relative_l2": 1.8208792695872944e-08,
+        "max_abs": 7.450580596923828e-09,
+        "changed": 27069,
+        "total": 786432,
+        "byte_equal": false
+      }
+    },
+    "7": {
+      "gated": {
+        "relative_l2": 4.783608801517403e-06,
+        "max_abs": 6.103515625e-05,
+        "worst_token_relative_l2": 1.946786323969718e-05,
+        "changed": 4,
+        "total": 49152,
+        "byte_equal": false
+      },
+      "history": {
+        "relative_l2": 0.0,
+        "max_abs": 0.0,
+        "worst_token_relative_l2": 0.0,
+        "changed": 0,
+        "total": 30720,
+        "byte_equal": true
+      },
+      "recurrent": {
+        "relative_l2": 4.407079856605378e-08,
+        "max_abs": 1.4901161193847656e-08,
+        "changed": 136446,
+        "total": 786432,
+        "byte_equal": false
+      }
+    }
+  },
+  "layer_vs_baseline": {
+    "8": {
+      "relative_l2": 0.0003442425513640046,
+      "max_abs": 0.0078125,
+      "worst_token_relative_l2": 0.0018383286660537124,
+      "changed": 1606,
+      "total": 40960,
+      "byte_equal": false
+    },
+    "1": {
+      "relative_l2": 0.0,
+      "max_abs": 0.0,
+      "worst_token_relative_l2": 0.0,
+      "changed": 0,
+      "total": 40960,
+      "byte_equal": true
+    },
+    "4": {
+      "relative_l2": 0.0003442405431997031,
+      "max_abs": 0.0078125,
+      "worst_token_relative_l2": 0.0018383286660537124,
+      "changed": 1606,
+      "total": 40960,
+      "byte_equal": false
+    },
+    "7": {
+      "relative_l2": 0.0003442416782490909,
+      "max_abs": 0.0078125,
+      "worst_token_relative_l2": 0.0018383286660537124,
+      "changed": 1606,
+      "total": 40960,
+      "byte_equal": false
+    }
+  },
+  "layer_vs_cpu_reference": {
+    "8": {
+      "relative_l2": 0.0031530652195215225,
+      "max_abs": 0.125,
+      "worst_token_relative_l2": 0.007892203517258167,
+      "passed": true
+    },
+    "1": {
+      "relative_l2": 0.003357481909915805,
+      "max_abs": 0.125,
+      "worst_token_relative_l2": 0.009290375746786594,
+      "passed": true
+    },
+    "4": {
+      "relative_l2": 0.003190580988302827,
+      "max_abs": 0.125,
+      "worst_token_relative_l2": 0.007892203517258167,
+      "passed": true
+    },
+    "7": {
+      "relative_l2": 0.0031482954509556293,
+      "max_abs": 0.125,
+      "worst_token_relative_l2": 0.007892203517258167,
+      "passed": true
+    }
+  },
+  "promoted": false,
+  "device": "NVIDIA GeForce RTX 4060 Laptop GPU, CUDA driver API 13050 (NVML unavailable)",
+  "build": {
+    "test_w4_projection.exe": "25eac3b0d3b1eaa750591ad124df138bdb4e5031b5b29ae6397b427887da59f1",
+    "infiniops.dll": "95a17b0699bea4b96400318d72153ce2b372b18c34da12a6e20b0263d8b042a8",
+    "infinirt.dll": "04ac81ccdf9475e2309896181337f98c0d01a9f1050edbc3f89055e8ac4da17d"
+  },
+  "torch": "2.8.0+cpu",
+  "transformers": "4.57.6",
+  "rank_sha256": "dd9858d67dc5be9c59d104c2ba1361bd0da454e859b143faef545940b5710b54"
+}

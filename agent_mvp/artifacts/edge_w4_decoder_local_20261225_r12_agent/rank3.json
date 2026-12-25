@@ -1,0 +1,67 @@
+{
+  "request": {
+    "prompt": "Optimize CPU state update in a Qwen W4 layer. Prefill lengths 1,4,7,8 then single tokens. Replace grouped conv1d with four taps. Delta-rule chunks pad to block size. Need bitwise equal outputs and caches, then minimize latency. Baseline block 64. Measurements: B:block 8 rejected: outputs or cache differ at prefixes 4,7,8; D:block 32 accepted, CPU state speedup 44.081x vs block 64. Pick next block: A:64 C:16. Reply with one letter only.",
+    "choices": [
+      "A",
+      "C"
+    ]
+  },
+  "control": {
+    "A": 20.25,
+    "B": 22.375,
+    "C": 19.5,
+    "D": 18.0
+  },
+  "logits": {
+    "A": 19.75,
+    "C": 23.0
+  },
+  "token_ids": {
+    "A": [
+      32
+    ],
+    "B": [
+      33
+    ],
+    "C": [
+      34
+    ],
+    "D": [
+      35
+    ]
+  },
+  "info": {
+    "parameters": 26895998464,
+    "layers": 64,
+    "quantized": 346,
+    "dense": 505,
+    "revision": "687c9f992120467f0b0a1b026697b3588921eee0",
+    "device": "cpu",
+    "torch": "2.10.0+metax3.8.4.1",
+    "transformers": "5.17.0",
+    "sha256": {
+      "model-00002-of-00003.safetensors": "ae2e138d63147c0851adc22666cc559e80d822258e2374783d30a1dc22110382",
+      "model-00001-of-00003.safetensors": "6eac211c0dae8bbf023e6cd903b5b5bce34add7d6abd19367f90c95ba2a4758a"
+    },
+    "verify_s": 19.648294396698475,
+    "load_s": 1.2952243611216545
+  },
+  "input_lengths": [
+    49,
+    140
+  ],
+  "response": "C",
+  "top_ids": [
+    33,
+    34
+  ],
+  "elapsed_s": 147.08529544901103,
+  "sources": {
+    "layer_proposal.py": "ad273fc780b0649a04db21e0a89b09158ec79253fed350a9e5579993be739727",
+    "c500_text.py": "cf4bfa0a1a76cdadd7f5d948b402ad6c1ac1ecbe0503cdedec698cbf54ca723a",
+    "qwen_w4.py": "0fa6d06fbc64cd9455cb299032b17f71d2208eb1d67535ef27a46f4fa60b5f3d",
+    "fetch_qwen38.py": "31b4fc6322471636a8e531df5e6518b9c1376617b87000541d49d25b7fdf040c"
+  },
+  "scope": "CPU constrained next-token rank, W4 expanded in BF16 blocks",
+  "native_w4": false
+}

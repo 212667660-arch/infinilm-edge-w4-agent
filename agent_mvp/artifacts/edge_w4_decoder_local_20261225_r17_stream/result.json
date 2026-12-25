@@ -1,0 +1,399 @@
+{
+  "scope": "Both layers incremental vs CPU full layer 0 and incremental layer 1",
+  "model_revision": "687c9f992120467f0b0a1b026697b3588921eee0",
+  "full_model": false,
+  "contest_edge_verified": false,
+  "first": {
+    "zh_8": {
+      "relative_l2": 0.0014421219239011407,
+      "max_abs": 0.0625,
+      "worst_token_relative_l2": 0.005922588985413313,
+      "worst_token": 19,
+      "passed": true
+    },
+    "zh_1": {
+      "relative_l2": 0.0014406690606847405,
+      "max_abs": 0.0625,
+      "worst_token_relative_l2": 0.005922563374042511,
+      "worst_token": 19,
+      "passed": true
+    },
+    "zh_4": {
+      "relative_l2": 0.0014417151687666774,
+      "max_abs": 0.0625,
+      "worst_token_relative_l2": 0.005922547075897455,
+      "worst_token": 19,
+      "passed": true
+    },
+    "zh_7": {
+      "relative_l2": 0.0014417479978874326,
+      "max_abs": 0.0625,
+      "worst_token_relative_l2": 0.0059225112199783325,
+      "worst_token": 19,
+      "passed": true
+    },
+    "zh_15": {
+      "relative_l2": 0.0014380750944837928,
+      "max_abs": 0.0625,
+      "worst_token_relative_l2": 0.005921865813434124,
+      "worst_token": 19,
+      "passed": true
+    },
+    "zh_16": {
+      "relative_l2": 0.0012571840779855847,
+      "max_abs": 0.0625,
+      "worst_token_relative_l2": 0.005924541503190994,
+      "worst_token": 19,
+      "passed": true
+    },
+    "zh_17": {
+      "relative_l2": 0.0012572044506669044,
+      "max_abs": 0.0625,
+      "worst_token_relative_l2": 0.005924541503190994,
+      "worst_token": 19,
+      "passed": true
+    },
+    "zh_27": {
+      "relative_l2": 0.0012565514771267772,
+      "max_abs": 0.0625,
+      "worst_token_relative_l2": 0.005923775024712086,
+      "worst_token": 19,
+      "passed": true
+    },
+    "en_8": {
+      "relative_l2": 0.0011863410472869873,
+      "max_abs": 0.0625,
+      "worst_token_relative_l2": 0.004217312205582857,
+      "worst_token": 5,
+      "passed": true
+    },
+    "en_1": {
+      "relative_l2": 0.0011689529055729508,
+      "max_abs": 0.0625,
+      "worst_token_relative_l2": 0.00421784445643425,
+      "worst_token": 5,
+      "passed": true
+    },
+    "en_4": {
+      "relative_l2": 0.00117015209980309,
+      "max_abs": 0.0625,
+      "worst_token_relative_l2": 0.004217676818370819,
+      "worst_token": 5,
+      "passed": true
+    },
+    "en_7": {
+      "relative_l2": 0.0011692352127283812,
+      "max_abs": 0.0625,
+      "worst_token_relative_l2": 0.004217312205582857,
+      "worst_token": 5,
+      "passed": true
+    },
+    "en_15": {
+      "relative_l2": 0.0011871593305841088,
+      "max_abs": 0.0625,
+      "worst_token_relative_l2": 0.004217312205582857,
+      "worst_token": 5,
+      "passed": true
+    },
+    "en_16": {
+      "relative_l2": 0.0011690950486809015,
+      "max_abs": 0.0625,
+      "worst_token_relative_l2": 0.004217312205582857,
+      "worst_token": 5,
+      "passed": true
+    },
+    "en_17": {
+      "relative_l2": 0.0011690950486809015,
+      "max_abs": 0.0625,
+      "worst_token_relative_l2": 0.004217312205582857,
+      "worst_token": 5,
+      "passed": true
+    },
+    "en_22": {
+      "relative_l2": 0.0011687524383887649,
+      "max_abs": 0.0625,
+      "worst_token_relative_l2": 0.004217312205582857,
+      "worst_token": 5,
+      "passed": true
+    },
+    "code_8": {
+      "relative_l2": 0.0010924844536930323,
+      "max_abs": 0.0078125,
+      "worst_token_relative_l2": 0.002619256963953376,
+      "worst_token": 0,
+      "passed": true
+    },
+    "code_1": {
+      "relative_l2": 0.0010917129693552852,
+      "max_abs": 0.0078125,
+      "worst_token_relative_l2": 0.002626710804179311,
+      "worst_token": 0,
+      "passed": true
+    },
+    "code_4": {
+      "relative_l2": 0.001092099235393107,
+      "max_abs": 0.0078125,
+      "worst_token_relative_l2": 0.002619256963953376,
+      "worst_token": 0,
+      "passed": true
+    },
+    "code_7": {
+      "relative_l2": 0.001093537313863635,
+      "max_abs": 0.0078125,
+      "worst_token_relative_l2": 0.002619256963953376,
+      "worst_token": 0,
+      "passed": true
+    },
+    "code_15": {
+      "relative_l2": 0.0010919250780716538,
+      "max_abs": 0.0078125,
+      "worst_token_relative_l2": 0.002619256963953376,
+      "worst_token": 0,
+      "passed": true
+    },
+    "code_16": {
+      "relative_l2": 0.0010917201871052384,
+      "max_abs": 0.0078125,
+      "worst_token_relative_l2": 0.002619256963953376,
+      "worst_token": 0,
+      "passed": true
+    },
+    "code_17": {
+      "relative_l2": 0.001091738580726087,
+      "max_abs": 0.0078125,
+      "worst_token_relative_l2": 0.002619256963953376,
+      "worst_token": 0,
+      "passed": true
+    },
+    "code_28": {
+      "relative_l2": 0.0010967508424073458,
+      "max_abs": 0.0078125,
+      "worst_token_relative_l2": 0.002619256963953376,
+      "worst_token": 0,
+      "passed": true
+    }
+  },
+  "limit": 0.01,
+  "passed": 24,
+  "max_l2": 0.003222959814593196,
+  "max_token": 0.007488844450563192,
+  "accepted": true,
+  "runs": [
+    {
+      "label": "zh",
+      "prefix": 8,
+      "relative_l2": 0.0019504756201058626,
+      "max_abs": 0.125,
+      "worst_token_relative_l2": 0.006064629647880793,
+      "worst_token": 1,
+      "passed": true
+    },
+    {
+      "label": "zh",
+      "prefix": 1,
+      "relative_l2": 0.0022453018464148045,
+      "max_abs": 0.125,
+      "worst_token_relative_l2": 0.0066954875364899635,
+      "worst_token": 22,
+      "passed": true
+    },
+    {
+      "label": "zh",
+      "prefix": 4,
+      "relative_l2": 0.0025884739588946104,
+      "max_abs": 0.125,
+      "worst_token_relative_l2": 0.006696645170450211,
+      "worst_token": 22,
+      "passed": true
+    },
+    {
+      "label": "zh",
+      "prefix": 7,
+      "relative_l2": 0.0025315016973763704,
+      "max_abs": 0.125,
+      "worst_token_relative_l2": 0.006695502903312445,
+      "worst_token": 22,
+      "passed": true
+    },
+    {
+      "label": "zh",
+      "prefix": 15,
+      "relative_l2": 0.002247345168143511,
+      "max_abs": 0.125,
+      "worst_token_relative_l2": 0.006692497991025448,
+      "worst_token": 22,
+      "passed": true
+    },
+    {
+      "label": "zh",
+      "prefix": 16,
+      "relative_l2": 0.0019487329991534352,
+      "max_abs": 0.125,
+      "worst_token_relative_l2": 0.006064629647880793,
+      "worst_token": 1,
+      "passed": true
+    },
+    {
+      "label": "zh",
+      "prefix": 17,
+      "relative_l2": 0.0019481113413348794,
+      "max_abs": 0.125,
+      "worst_token_relative_l2": 0.006069911643862724,
+      "worst_token": 1,
+      "passed": true
+    },
+    {
+      "label": "zh",
+      "prefix": 27,
+      "relative_l2": 0.0019546442199498415,
+      "max_abs": 0.125,
+      "worst_token_relative_l2": 0.006069911643862724,
+      "worst_token": 1,
+      "passed": true
+    },
+    {
+      "label": "en",
+      "prefix": 8,
+      "relative_l2": 0.0018660527421161532,
+      "max_abs": 0.125,
+      "worst_token_relative_l2": 0.006605471018701792,
+      "worst_token": 5,
+      "passed": true
+    },
+    {
+      "label": "en",
+      "prefix": 1,
+      "relative_l2": 0.0018579750321805477,
+      "max_abs": 0.125,
+      "worst_token_relative_l2": 0.006618610583245754,
+      "worst_token": 5,
+      "passed": true
+    },
+    {
+      "label": "en",
+      "prefix": 4,
+      "relative_l2": 0.001845693215727806,
+      "max_abs": 0.125,
+      "worst_token_relative_l2": 0.006597977597266436,
+      "worst_token": 5,
+      "passed": true
+    },
+    {
+      "label": "en",
+      "prefix": 7,
+      "relative_l2": 0.0018442372092977166,
+      "max_abs": 0.125,
+      "worst_token_relative_l2": 0.006605471018701792,
+      "worst_token": 5,
+      "passed": true
+    },
+    {
+      "label": "en",
+      "prefix": 15,
+      "relative_l2": 0.0018600564217194915,
+      "max_abs": 0.125,
+      "worst_token_relative_l2": 0.006605471018701792,
+      "worst_token": 5,
+      "passed": true
+    },
+    {
+      "label": "en",
+      "prefix": 16,
+      "relative_l2": 0.0018483101157471538,
+      "max_abs": 0.125,
+      "worst_token_relative_l2": 0.006605471018701792,
+      "worst_token": 5,
+      "passed": true
+    },
+    {
+      "label": "en",
+      "prefix": 17,
+      "relative_l2": 0.0018492430681362748,
+      "max_abs": 0.125,
+      "worst_token_relative_l2": 0.006607004441320896,
+      "worst_token": 5,
+      "passed": true
+    },
+    {
+      "label": "en",
+      "prefix": 22,
+      "relative_l2": 0.0018476805416867137,
+      "max_abs": 0.125,
+      "worst_token_relative_l2": 0.006607004441320896,
+      "worst_token": 5,
+      "passed": true
+    },
+    {
+      "label": "code",
+      "prefix": 8,
+      "relative_l2": 0.0029872709419578314,
+      "max_abs": 0.25,
+      "worst_token_relative_l2": 0.006919819861650467,
+      "worst_token": 0,
+      "passed": true
+    },
+    {
+      "label": "code",
+      "prefix": 1,
+      "relative_l2": 0.0029851505532860756,
+      "max_abs": 0.25,
+      "worst_token_relative_l2": 0.006916239857673645,
+      "worst_token": 0,
+      "passed": true
+    },
+    {
+      "label": "code",
+      "prefix": 4,
+      "relative_l2": 0.002984442515298724,
+      "max_abs": 0.25,
+      "worst_token_relative_l2": 0.006919819861650467,
+      "worst_token": 0,
+      "passed": true
+    },
+    {
+      "label": "code",
+      "prefix": 7,
+      "relative_l2": 0.003222959814593196,
+      "max_abs": 0.25,
+      "worst_token_relative_l2": 0.007488844450563192,
+      "worst_token": 13,
+      "passed": true
+    },
+    {
+      "label": "code",
+      "prefix": 15,
+      "relative_l2": 0.0030448450706899166,
+      "max_abs": 0.25,
+      "worst_token_relative_l2": 0.006919819861650467,
+      "worst_token": 0,
+      "passed": true
+    },
+    {
+      "label": "code",
+      "prefix": 16,
+      "relative_l2": 0.00304394937120378,
+      "max_abs": 0.25,
+      "worst_token_relative_l2": 0.006919819861650467,
+      "worst_token": 0,
+      "passed": true
+    },
+    {
+      "label": "code",
+      "prefix": 17,
+      "relative_l2": 0.0030447393655776978,
+      "max_abs": 0.25,
+      "worst_token_relative_l2": 0.006921908352524042,
+      "worst_token": 0,
+      "passed": true
+    },
+    {
+      "label": "code",
+      "prefix": 28,
+      "relative_l2": 0.0029870099388062954,
+      "max_abs": 0.25,
+      "worst_token_relative_l2": 0.006921908352524042,
+      "worst_token": 0,
+      "passed": true
+    }
+  ]
+}

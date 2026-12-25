@@ -1,0 +1,72 @@
+{
+  "scope": "Layer 1, prefixes (8, 1, 4, 7, 15, 16, 17, 22) together; includes fixture reads, process startup, IPC, GPU projections, CPU state and checks; excludes one-time Python/model setup",
+  "input_sha256": "7eb9a0d755a94ad570f957a0df6b95184c321ea53e28c281146d0220f10ee7bf",
+  "prefixes": [
+    8,
+    1,
+    4,
+    7,
+    15,
+    16,
+    17,
+    22
+  ],
+  "chunks": [
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    64,
+    64
+  ],
+  "baseline_us": {
+    "all": [
+      27746096.6,
+      27806027.5,
+      27750987.9,
+      27967028.5,
+      27830391.1,
+      27866846.6
+    ]
+  },
+  "candidate_us": {
+    "all": [
+      2673336.2,
+      2691949.7,
+      2666371.4,
+      2646447.1,
+      2686208.8,
+      2770227.7
+    ]
+  },
+  "complete": true,
+  "baseline": [
+    64,
+    false
+  ],
+  "candidate": [
+    16,
+    true
+  ],
+  "warmup_pairs": 1,
+  "min_gain": 0.03,
+  "baseline_median_us": {
+    "all": 27818209.3
+  },
+  "candidate_median_us": {
+    "all": 2679772.5
+  },
+  "improvement": 9.380810050106867,
+  "latency_reduction": 0.9036684039903317,
+  "paired_gain": [
+    9.37882799776549,
+    9.329326547223374,
+    9.407772863150273,
+    9.567764041079831,
+    9.36047201542933,
+    9.059406524597238
+  ],
+  "reason": "accepted"
+}

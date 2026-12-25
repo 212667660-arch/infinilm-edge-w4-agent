@@ -1,0 +1,252 @@
+{
+  "scope": "Tokenizer, selected embeddings, full BF16 layer 0, incremental W4 layer 1",
+  "model_revision": "687c9f992120467f0b0a1b026697b3588921eee0",
+  "full_model": false,
+  "contest_edge_verified": false,
+  "first": {
+    "zh": {
+      "relative_l2": 0.0012565514771267772,
+      "max_abs": 0.0625,
+      "worst_token_relative_l2": 0.005923775024712086,
+      "worst_token": 19,
+      "passed": true
+    },
+    "en": {
+      "relative_l2": 0.0011687524383887649,
+      "max_abs": 0.0625,
+      "worst_token_relative_l2": 0.004217312205582857,
+      "worst_token": 5,
+      "passed": true
+    },
+    "code": {
+      "relative_l2": 0.0010967508424073458,
+      "max_abs": 0.0078125,
+      "worst_token_relative_l2": 0.002619256963953376,
+      "worst_token": 0,
+      "passed": true
+    }
+  },
+  "limit": 0.01,
+  "passed": 24,
+  "max_l2": 0.0029874176252633333,
+  "max_token": 0.006921908352524042,
+  "accepted": true,
+  "runs": [
+    {
+      "label": "zh",
+      "prefix": 8,
+      "relative_l2": 0.001959012122824788,
+      "max_abs": 0.125,
+      "worst_token_relative_l2": 0.006064629647880793,
+      "worst_token": 1,
+      "passed": true
+    },
+    {
+      "label": "zh",
+      "prefix": 1,
+      "relative_l2": 0.0020433540921658278,
+      "max_abs": 0.125,
+      "worst_token_relative_l2": 0.0060644932091236115,
+      "worst_token": 1,
+      "passed": true
+    },
+    {
+      "label": "zh",
+      "prefix": 4,
+      "relative_l2": 0.002041218802332878,
+      "max_abs": 0.125,
+      "worst_token_relative_l2": 0.006064629647880793,
+      "worst_token": 1,
+      "passed": true
+    },
+    {
+      "label": "zh",
+      "prefix": 7,
+      "relative_l2": 0.0020412327721714973,
+      "max_abs": 0.125,
+      "worst_token_relative_l2": 0.006064629647880793,
+      "worst_token": 1,
+      "passed": true
+    },
+    {
+      "label": "zh",
+      "prefix": 15,
+      "relative_l2": 0.0019578991923481226,
+      "max_abs": 0.125,
+      "worst_token_relative_l2": 0.006064629647880793,
+      "worst_token": 1,
+      "passed": true
+    },
+    {
+      "label": "zh",
+      "prefix": 16,
+      "relative_l2": 0.0019574007019400597,
+      "max_abs": 0.125,
+      "worst_token_relative_l2": 0.006064629647880793,
+      "worst_token": 1,
+      "passed": true
+    },
+    {
+      "label": "zh",
+      "prefix": 17,
+      "relative_l2": 0.001955663086846471,
+      "max_abs": 0.125,
+      "worst_token_relative_l2": 0.006069911643862724,
+      "worst_token": 1,
+      "passed": true
+    },
+    {
+      "label": "zh",
+      "prefix": 27,
+      "relative_l2": 0.0019546442199498415,
+      "max_abs": 0.125,
+      "worst_token_relative_l2": 0.006069911643862724,
+      "worst_token": 1,
+      "passed": true
+    },
+    {
+      "label": "en",
+      "prefix": 8,
+      "relative_l2": 0.0018454075325280428,
+      "max_abs": 0.125,
+      "worst_token_relative_l2": 0.006605471018701792,
+      "worst_token": 5,
+      "passed": true
+    },
+    {
+      "label": "en",
+      "prefix": 1,
+      "relative_l2": 0.0018496096599847078,
+      "max_abs": 0.125,
+      "worst_token_relative_l2": 0.00660965871065855,
+      "worst_token": 5,
+      "passed": true
+    },
+    {
+      "label": "en",
+      "prefix": 4,
+      "relative_l2": 0.0018457695841789246,
+      "max_abs": 0.125,
+      "worst_token_relative_l2": 0.006608218885958195,
+      "worst_token": 5,
+      "passed": true
+    },
+    {
+      "label": "en",
+      "prefix": 7,
+      "relative_l2": 0.0018450936768203974,
+      "max_abs": 0.125,
+      "worst_token_relative_l2": 0.006605471018701792,
+      "worst_token": 5,
+      "passed": true
+    },
+    {
+      "label": "en",
+      "prefix": 15,
+      "relative_l2": 0.0018463897285982966,
+      "max_abs": 0.125,
+      "worst_token_relative_l2": 0.006605471018701792,
+      "worst_token": 5,
+      "passed": true
+    },
+    {
+      "label": "en",
+      "prefix": 16,
+      "relative_l2": 0.0018471431685611606,
+      "max_abs": 0.125,
+      "worst_token_relative_l2": 0.006605471018701792,
+      "worst_token": 5,
+      "passed": true
+    },
+    {
+      "label": "en",
+      "prefix": 17,
+      "relative_l2": 0.001848100102506578,
+      "max_abs": 0.125,
+      "worst_token_relative_l2": 0.006607004441320896,
+      "worst_token": 5,
+      "passed": true
+    },
+    {
+      "label": "en",
+      "prefix": 22,
+      "relative_l2": 0.0018476805416867137,
+      "max_abs": 0.125,
+      "worst_token_relative_l2": 0.006607004441320896,
+      "worst_token": 5,
+      "passed": true
+    },
+    {
+      "label": "code",
+      "prefix": 8,
+      "relative_l2": 0.0029873079620301723,
+      "max_abs": 0.25,
+      "worst_token_relative_l2": 0.006919819861650467,
+      "worst_token": 0,
+      "passed": true
+    },
+    {
+      "label": "code",
+      "prefix": 1,
+      "relative_l2": 0.0029820026829838753,
+      "max_abs": 0.25,
+      "worst_token_relative_l2": 0.006900870706886053,
+      "worst_token": 0,
+      "passed": true
+    },
+    {
+      "label": "code",
+      "prefix": 4,
+      "relative_l2": 0.002987304702401161,
+      "max_abs": 0.25,
+      "worst_token_relative_l2": 0.006919819861650467,
+      "worst_token": 0,
+      "passed": true
+    },
+    {
+      "label": "code",
+      "prefix": 7,
+      "relative_l2": 0.0029874176252633333,
+      "max_abs": 0.25,
+      "worst_token_relative_l2": 0.006919819861650467,
+      "worst_token": 0,
+      "passed": true
+    },
+    {
+      "label": "code",
+      "prefix": 15,
+      "relative_l2": 0.002986917272210121,
+      "max_abs": 0.25,
+      "worst_token_relative_l2": 0.006919819861650467,
+      "worst_token": 0,
+      "passed": true
+    },
+    {
+      "label": "code",
+      "prefix": 16,
+      "relative_l2": 0.0029858192428946495,
+      "max_abs": 0.25,
+      "worst_token_relative_l2": 0.006919819861650467,
+      "worst_token": 0,
+      "passed": true
+    },
+    {
+      "label": "code",
+      "prefix": 17,
+      "relative_l2": 0.002986622042953968,
+      "max_abs": 0.25,
+      "worst_token_relative_l2": 0.006921908352524042,
+      "worst_token": 0,
+      "passed": true
+    },
+    {
+      "label": "code",
+      "prefix": 28,
+      "relative_l2": 0.0029870099388062954,
+      "max_abs": 0.25,
+      "worst_token_relative_l2": 0.006921908352524042,
+      "worst_token": 0,
+      "passed": true
+    }
+  ]
+}

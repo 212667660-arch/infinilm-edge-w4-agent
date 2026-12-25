@@ -1,0 +1,38 @@
+{
+  "scope": "Layer 1, English, 8 prefixes, CPU state + InfiniLM W4 projections",
+  "cases": 24,
+  "config": [
+    16,
+    true
+  ],
+  "build": {
+    "test_w4_projection.exe": "29559ca6c24fc78356321edc8797ed2156428f1b5f3fc56eae340da15de7e421",
+    "infiniops.dll": "95a17b0699bea4b96400318d72153ce2b372b18c34da12a6e20b0263d8b042a8",
+    "infinirt.dll": "04ac81ccdf9475e2309896181337f98c0d01a9f1050edbc3f89055e8ac4da17d"
+  },
+  "result_sha256": "f392de2f2fc30e09ec1ff0ba4f08e66a0c9cc92ebb4dc8a44270d8aab0f92233",
+  "full_model": false,
+  "contest_edge_verified": false,
+  "median_s": {
+    "eight": 1.9716567999999999,
+    "one": 1.1036268,
+    "reuse": 0.513756
+  },
+  "decisions": {
+    "eight_to_one": {
+      "reason": "accepted",
+      "speedup": 1.7865249375966583,
+      "reduction": 0.4402541050754877
+    },
+    "one_to_reuse": {
+      "reason": "accepted",
+      "speedup": 2.1481535982061524,
+      "reduction": 0.534483939679609
+    },
+    "eight_to_reuse": {
+      "reason": "accepted",
+      "speedup": 3.8377299729832837,
+      "reduction": 0.7394292962142295
+    }
+  }
+}

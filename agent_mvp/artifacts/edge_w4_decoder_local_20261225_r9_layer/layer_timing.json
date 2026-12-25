@@ -1,0 +1,51 @@
+{
+  "scope": "Layer 1, four prefixes together; includes fixture reads, process startup, IPC, GPU projections, CPU state and checks; excludes one-time Python/model setup",
+  "baseline_us": {
+    "all": [
+      6729976.4,
+      6656295.1,
+      6712922.6,
+      6690383.3,
+      6672392.8,
+      6672851.0
+    ]
+  },
+  "candidate_us": {
+    "all": [
+      1869316.6,
+      2017485.2,
+      1880721.1,
+      1930417.4,
+      1991407.8,
+      1937947.5
+    ]
+  },
+  "complete": true,
+  "baseline": [
+    64,
+    false
+  ],
+  "candidate": [
+    16,
+    true
+  ],
+  "warmup_pairs": 1,
+  "min_gain": 0.03,
+  "baseline_median_us": {
+    "all": 6681617.15
+  },
+  "candidate_median_us": {
+    "all": 1934182.45
+  },
+  "improvement": 2.4544916639068877,
+  "latency_reduction": 0.7105218083319844,
+  "paired_gain": [
+    2.600233582690059,
+    2.2993030630410574,
+    2.56933444304953,
+    2.4657703043911643,
+    2.3505908734514347,
+    2.443256847773224
+  ],
+  "reason": "accepted"
+}
