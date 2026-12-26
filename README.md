@@ -68,6 +68,18 @@ python agent_mvp/c500_native_compare.py native-build "$C500_MIXED" "$audit" --bu
 
 后续再次预检可去掉 `--build-from "$SDK"`；仅在单卡 C500 上显式追加 `--run` 才会测量，结果写入当前目录的新文件 `trials.jsonl`。两种原生实现分别和模型选择的 Triton `(512,4)` 比较，逐投影检查解包摘要、1/16/128 行输出字节和相对误差，合格后才进行 9 轮配对计时，初选通过还会更换随机种子复测。
 
+### InfiniLM 单投影构建
+
+[MetaX 补丁](agent_mvp/infinilm_patch/metax_awq.patch)为 InfiniLM `W4Execution` 增加一条显式开启的路径。构建脚本将补丁应用到副本，定义 `INFINILM_METAX_AWQ`，直接读取 AWQ 权重，调用逐字解包和 InfiniOps GEMM。当前只覆盖无偏置的 BF16 AWQ GEMM、G128、`alpha=1`，不支持图捕获。关闭开关时，两个文件的预处理结果与上游一致。
+
+在 Linux 上准备 Git、g++、nm、MACA 3.8.4 和 MetaX PyTorch。`SDK` 下需有 `InfiniLM/`（`a9bb25572831ecc299b6f3c8af178f4e62970c8f`）、`InfiniRT/`、`InfiniOps/`、`InfiniCCL/` 源码。若缺少 JSON 和 spdlog 子模块，追加 `--include` 指定同时含 `nlohmann/` 与 `spdlog/` 的目录。
+
+```bash
+python agent_mvp/infinilm_patch/metax_provider/build_smoke.py "$SDK" smoke-build
+```
+
+输出目录须不存在。脚本检查链接符号并启动 `w4_smoke`，输出 `LINK_ONLY`。[构建记录](agent_mvp/artifacts/c500_native_20261226_r33/result.json)中 `device_run` 为 `false`，仅证明程序可构建和启动。后续在单卡 C500 上运行 `./smoke-build/w4_smoke --run`，才会通过 `W4Execution` 对两组不同零点和缩放值做合成投影，逐字节检查 1、16、128 行的输出。该测试无需模型，不衡量整模型性能。
+
 ## 64 层文本生成和本机自主优化
 
 历史实验在 8 GB RTX 4060 Laptop 上运行。346 个 W4 模块使用 InfiniLM 的 `W4Execution`，高精度投影、注意力状态和选词在 CPU 上计算。

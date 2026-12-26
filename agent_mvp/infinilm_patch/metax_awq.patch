@@ -1,0 +1,137 @@
+--- a/csrc/layers/quantization/w4_execution.cpp
++++ b/csrc/layers/quantization/w4_execution.cpp
+@@ -4,6 +4,11 @@
+ #include "runtime/runtime.hpp"
+ #include "w4_marlin_adapter.hpp"
+ #include <stdexcept>
++#ifdef INFINILM_METAX_AWQ
++#include <climits>
++extern "C" int project_awq_words(void *, const void *, const void *, const void *, void *, void *, void *,
++                                 int, int, int, int, int, char *, size_t) noexcept;
++#endif
+ 
+ namespace infinilm::quantization {
+ using infinilm::runtime::Runtime;
+@@ -26,7 +31,25 @@
+                                                         std::optional<int64_t> expected_non_desc_group_offset) {
+     // Adapter completes its final stream fence before returning. All map copies,
+     // pointer binding and allocation below are still private and may throw.
++#ifdef INFINILM_METAX_AWQ
++    const auto md = w4_detail::validate_metadata(runtime, raw, config, split_dim, retained_global_scale_table);
++    require(!expected_non_desc_group_offset, "MetaX AWQ cannot use GPTQ group offsets");
++    PreparedW4 result{raw, md.k, md.n, md.scheme, md.group, md.full};
++    for (const auto *name : {"g_idx", "perm", "empty_bias"}) {
++        result.params[name] = Tensor{};
++    }
++    try {
++        for (const auto *name : {"qweight", "qzeros", "scales"}) {
++            result.params.at(name) = w4_detail::contiguous(runtime, raw.at(name));
++        }
++        runtime.syncStream();
++    } catch (...) {
++        w4_detail::drain_or_terminate(runtime);
++        throw;
++    }
++#else
+     auto result = prepare_w4_marlin(runtime, raw, config, split_dim, retained_global_scale_table, expected_non_desc_group_offset);
++#endif
+     return std::shared_ptr<const W4Execution>(new W4Execution(runtime, raw, result.params,
+                                                               result.k, result.n, result.scheme, result.group, result.full));
+ }
+@@ -37,12 +60,30 @@
+     require(input && input->ndim() > 0 && input->shape().back() == k_ && input->device() == runtime.device() && input->dtype() == scales_->dtype(), "W4 input differs from fixed binding");
+     require(!has_bias || bool(bias_), "W4 binding has no bias");
+     Tensor a, output;
++#ifdef INFINILM_METAX_AWQ
++    require(!has_bias && alpha == 1.f && input->numel() && input->numel() / k_ <= INT_MAX,
++            "MetaX W4 expects a nonempty projection with alpha=1 and no bias");
++    require(runtime.graphCaptureState() == infinilm::execution::graph::GraphManager::CaptureState::kInactive,
++            "MetaX W4 does not support graph capture");
++    Tensor expanded; // Keep scratch alive until a failed asynchronous launch has drained.
++#endif
+     try {
+         a = w4_detail::contiguous(runtime, input);
+         auto shape = a->shape();
+         shape.back() = n_;
+         output = Tensor::empty(runtime, shape, a->dtype());
+         const size_t m = a->numel() / k_;
++#ifdef INFINILM_METAX_AWQ
++        infini::rt::DeviceGuard guard{runtime.device().type(), runtime.device().index(), true};
++        expanded = Tensor::empty(runtime, {k_, n_}, scales_->dtype());
++        char error[1024]{};
++        if (project_awq_words(a->data(), weight_->data(), zeros_->data(), scales_->data(),
++                              expanded->data(), output->data(), runtime.stream(), static_cast<int>(m),
++                              runtime.device().index(), static_cast<int>(k_), static_cast<int>(n_),
++                              static_cast<int>(k_ / group_), error, sizeof(error))) {
++            throw std::runtime_error(error);
++        }
++#else
+         const auto out_view = output->view({m, n_});
+         const auto a_view = a->view({m, k_});
+         infinilm::execution::submit<infini::ops::W4MarlinGemm>(
+@@ -50,6 +91,7 @@
+             infini::ops::Config::Automatic(), a_view, weight_, scales_, zeros_,
+             gidx_, perm_, has_bias ? bias_ : empty_bias_,
+             static_cast<int64_t>(scheme_), static_cast<int64_t>(group_), full_, alpha, out_view);
++#endif
+         return output;
+     } catch (...) {
+         w4_detail::drain_or_terminate(runtime);
+--- a/csrc/layers/quantization/w4_marlin_adapter.cpp
++++ b/csrc/layers/quantization/w4_marlin_adapter.cpp
+@@ -46,6 +46,7 @@
+     }
+ }
+ } // namespace w4_detail
++#ifndef INFINILM_METAX_AWQ
+ namespace {
+ std::vector<int32_t> read_i32(Runtime &runtime, const Tensor &source) {
+     require(source && source->dtype() == DataType::kInt32 && source->device() == runtime.device(),
+@@ -80,6 +81,7 @@
+     }
+ }
+ } // namespace
++#endif
+ 
+ w4_detail::Metadata w4_detail::validate_metadata(Runtime &runtime, const ParamsMap &raw,
+                                                  const nlohmann::json &config, int split_dim, bool retained_global_scale_table) {
+@@ -87,7 +89,11 @@
+     require(split_dim >= -1 && split_dim <= 1, "W4 binding split dimension is invalid");
+     require(runtime.graphCaptureState() == infinilm::execution::graph::GraphManager::CaptureState::kInactive,
+             "W4 checkpoint preparation requires inactive graph state");
++#ifdef INFINILM_METAX_AWQ
++    require(runtime.device().type() == infinilm::runtime::Device::Type::kMetax, "MetaX W4 requires MetaX");
++#else
+     require(runtime.device().type() == infinilm::runtime::Device::Type::kNvidia, "W4 Marlin requires NVIDIA; no fallback");
++#endif
+     require(config.is_object(), "W4 config must be an object");
+     const auto method = config.at("quant_method").get<std::string>();
+     const int scheme = method == "awq" ? 0 : method == "gptq" ? 1
+@@ -107,6 +113,13 @@
+     require(group == -1 || k % group == 0, "W4 shard must end on group boundary");
+     require(scales && scales->ndim() == 2 && scales->size(1) == n && scales->size(0) > 0 && (scales->dtype() == DataType::kFloat16 || scales->dtype() == DataType::kBFloat16), "W4 scales checkpoint shape/dtype invalid");
+     const size_t groups = scales->size(0);
++#ifdef INFINILM_METAX_AWQ
++    require(scheme == 0 && group == 128 && scales->dtype() == DataType::kBFloat16
++                && !raw.count("bias") && !retained_global_scale_table && config.value("zero_point", true),
++            "MetaX requires bias-free BF16 AWQ GEMM G128 with explicit zero points");
++    require(k <= INT_MAX && n <= INT_MAX && k <= UINT32_MAX * 256ull / n,
++            "MetaX projection exceeds provider limits");
++#endif
+     // A single scale group has canonical g_idx==0 and no activation permutation.
+     const bool desc = scheme == 1 && group != -1 && config.value("desc_act", false);
+     if (scheme == 1) {
+@@ -135,6 +148,7 @@
+     return {k, n, groups, scheme, group, desc, full};
+ }
+ 
++#ifndef INFINILM_METAX_AWQ
+ PreparedW4 prepare_w4_marlin(Runtime &runtime, const ParamsMap &raw, const nlohmann::json &config,
+                              int split_dim, bool retained_global_scale_table,
+                              std::optional<int64_t> expected_non_desc_group_offset) {
+@@ -233,4 +247,5 @@
+         throw;
+     }
+ }
++#endif
+ } // namespace infinilm::quantization

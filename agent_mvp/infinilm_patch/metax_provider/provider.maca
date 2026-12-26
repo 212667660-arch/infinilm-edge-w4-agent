@@ -43,7 +43,7 @@ __global__ void unpack_words(const uint32_t* weights, const uint32_t* zeros,
     }
 }
 
-int project_awq_impl(void* x, void* w, void* z, void* s, void* expanded, void* y,
+int project_awq_impl(void* x, const void* w, const void* z, const void* s, void* expanded, void* y,
                      void* stream, int rows, int device, int K, int N, int G,
                      char* error, size_t capacity, bool words = false) noexcept {
     using namespace infini::ops;
@@ -98,7 +98,7 @@ int project_awq_impl(void* x, void* w, void* z, void* s, void* expanded, void* y
 }  // namespace
 
 extern "C" __attribute__((visibility("default")))
-int project_awq_words(void* x, void* w, void* z, void* s, void* expanded, void* y,
+int project_awq_words(void* x, const void* w, const void* z, const void* s, void* expanded, void* y,
                       void* stream, int rows, int device, int K, int N, int G,
                       char* error, size_t capacity) noexcept {
     return project_awq_impl(x, w, z, s, expanded, y, stream, rows, device, K, N, G,

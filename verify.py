@@ -267,6 +267,15 @@ def main():
     print(f"Host buffer patch: {patched['speedup']:.4f}x, {patched['passing_pairs']}/9 pairs")
     for label, trial in [('short', c500_replay.audit()), ('multi-token', c500_replay.audit_long())]:
         print(f"C500 AWQ + BF16 {label}: latency down {trial['latency_reduction']:.4%}")
+    record = native.ART / 'c500_native_20261226_r33/result.json'
+    build = read_json(record)
+    source = native.ART.parent / 'infinilm_patch'
+    require(digest(record) == 'cebf49220d90aa76d477cd3a5a5ca1b3be8177cda9a3a7dabeafaef1affbb556'
+            and build['stage'] == 'link_only' and build['device_run'] is False
+            and build['patch'] == digest(source / 'metax_awq.patch')
+            and build['provider'] == digest(source / 'metax_provider/provider.maca')
+            and build['smoke'] == digest(source / 'metax_provider/w4_smoke.cpp'), 'MetaX build sources')
+    print('InfiniLM MetaX: source digests match link-only record; no device result.')
     print('PASS: offline evidence replay only. No contest-device performance claim.')
 
 

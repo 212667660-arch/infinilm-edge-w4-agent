@@ -1,0 +1,9 @@
+{
+  "stage": "link_only",
+  "device_run": false,
+  "patch": "978f27ee67260063865d710595aacb0882ed81726030d21906389dd502a4feae",
+  "provider": "a55b05c4a454f71c74f5f5c1b3df3186cc67a3cf484117942e5f6c3766962832",
+  "smoke": "a7315ddb757174579c069e2bf53ce9ca04a059bfa24e88cc6cb72367291978c2",
+  "executable": "e549cc5656480cf99e419e9efb8aa175d8f5a0f1123ea41cbb22160251eabdee",
+  "abi": 1
+}
