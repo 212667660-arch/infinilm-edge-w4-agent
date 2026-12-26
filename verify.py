@@ -1,7 +1,7 @@
 """Replay the recorded experiments on CPU without a model download or a GPU."""
 from hashlib import sha256
 import json
-from math import isclose
+from math import isclose, prod
 from pathlib import Path
 import sys
 from tempfile import TemporaryDirectory
@@ -279,13 +279,27 @@ def main():
     bridge = native.ART / 'c500_native_20261226_r34'
     require(digest(source / 'metax_provider/w4_bridge.cpp') == '1f19beaf7cd34f4afead21376990ff5866fbc498b5be8635fdf0b987d6ca535d'
             and digest(source / 'metax_provider/build_bridge.py') == '0c8151130af62c7f3d5fb1102bf893a86ac493b446682a67fa8c5ec925e576e2'
-            and digest(native.ROOT / 'agent_mvp/c500_bridge.py') == '5aa9bb56525bbdd6475efc6edcefa5ae35496b8372d27e4a7762f101b6432613',
+            and digest(mix.HERE / 'c500_bridge.py') == '0b90855950eb686b13ed9717a207737838c343073cde17c534142343a79706e9'
+            and digest(mix.HERE / 'c500_vector.py') == '6a0ed5659c26dfa6d3c01a1e2cda87d0fe749c9e55e541a2ff6bce674290bb22',
             'MetaX W4Execution bridge sources')
     r34 = read_json(bridge / 'result.json')
     require(r34['stage'] == 'bridge_link_only' and r34['device_run'] is False
+            and r34['source'] == digest(source / 'metax_provider/w4_bridge.cpp')
+            and len(r34['objects']) == 20
+            and all(r34['smoke'][k] == v for k, v in build.items() if k != 'executable')
             and digest(bridge / 'result.json') == 'f8bfb46958f9fc75dc15d1255fe1c3cbc1e0ad265597e8f9db68c1de28e01106',
             'MetaX W4Execution bridge record')
     print('InfiniLM W4Execution bridge: link-only record and source digests match; no device result.')
+    raw = read_json(bridge / 'bytes.json')
+    fields = mix.reference(mix.AUDIT)
+    total = sum(prod(shape) * (2 if key.endswith('.scales') else 4)
+                for key, (shape, _) in fields.items())
+    require(digest(bridge / 'bytes.json') == 'a187a5430b2bc3d3d8daec81c24142c566a4d2ac6e6c7902fde027de459269fe'
+            and raw['stage'] == 'cpu_raw_bytes' and raw['device_run'] is False
+            and raw['official_edge_verified'] is False and raw['modules'] == 346
+            and raw['fields'] == len(fields) == 1320 and raw['bytes'] == total == 11829637120,
+            'C500 AWQ byte audit')
+    print(f'CPU audit record: {len(fields)} AWQ fields, {total} bytes per layout; weights not reread.')
     print('PASS: offline evidence replay only. No contest-device performance claim.')
 
 

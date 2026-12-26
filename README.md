@@ -58,9 +58,6 @@ python agent_mvp/infinilm_patch/metax_provider/check_words.py
 ```
 
 该检查从源码提取两个内核，用 `float` 模拟 BF16，12 种形状共比对 3,335,920 个值并检查尾部越界。另在无卡 C500 实例上用 MACA、`mxcc` 和 MetaX PyTorch 编译通过，两个动态接口加载和空指针拒绝检查通过。**尚无这版内核的显卡精度或性能结果，也未接入 InfiniLM 整模执行。**
-### r34：接入 InfiniLM W4Execution 的无卡检查
-
-`metax_provider/w4_bridge.cpp` 把已有的 MetaX AWQ provider 接到 InfiniLM `W4Execution`，只接受无偏置、BF16、G128、`alpha=1` 的投影。`build_bridge.py` 复用已核验的对象文件，检查导出符号并拒绝空指针输入。`c500_bridge.py` 只读检查 67 个分片的头信息和 1,320 个 AWQ 字段；C500 上的原始权重字节按 CT 审计摘要复核通过。该版本仍没有显卡执行结果，也不代表官方边端验收。
 
 `SDK` 指向含 `InfiniRT/` 和 `InfiniOps/` 源码的父目录，`C500_MIXED` 指向前述混合权重导出。以下命令会新建 `native-build/`，核对动态库摘要、导出名和五个投影的索引，不读取权重张量：
 
@@ -82,6 +79,28 @@ python agent_mvp/infinilm_patch/metax_provider/build_smoke.py "$SDK" smoke-build
 ```
 
 输出目录须不存在。脚本检查链接符号并启动 `w4_smoke`，输出 `LINK_ONLY`。[构建记录](agent_mvp/artifacts/c500_native_20261226_r33/result.json)中 `device_run` 为 `false`，仅证明程序可构建和启动。后续在单卡 C500 上运行 `./smoke-build/w4_smoke --run`，才会通过 `W4Execution` 对两组不同零点和缩放值做合成投影，逐字节检查 1、16、128 行的输出。该测试无需模型，不衡量整模型性能。
+
+### r34：桥接验证
+
+[桥接库](agent_mvp/infinilm_patch/metax_provider/w4_bridge.cpp)借用 PyTorch 的输入、权重和输出缓冲区，调用 InfiniLM 的 `W4Execution`。已在无卡环境用 20 个对象文件[链接并加载](agent_mvp/artifacts/c500_native_20261226_r34/result.json)，空指针被拒绝。r34 复用的是重新构建的 `w4_smoke`，可执行文件摘要以桥接记录内的 `smoke.executable` 为准。
+
+[CPU 字节审计](agent_mvp/artifacts/c500_native_20261226_r34/bytes.json)覆盖 346 个量化模块的 1,320 个 AWQ 字段，共 11,829,637,120 字节，逐字段匹配 CT 审计摘要。其余 507 个 BF16 字段只核对索引、键名和类型。离线 `verify.py` 核对记录摘要并从字段形状重算字节数，不含权重。**尚无本版本的 C500 显卡前向结果。**
+
+沿用上面的 `SDK`、`C500_MIXED`、`audit` 和 `smoke-build`。构建新目录时，缺少头文件可同样指定 `--include`。以下预检不执行显卡计算；加 `--check-bytes` 才会重新读取全部 AWQ 字节。
+
+```bash
+python agent_mvp/infinilm_patch/metax_provider/build_bridge.py "$SDK" smoke-build bridge-build
+python agent_mvp/c500_bridge.py "$C500_MIXED" "$audit" --smoke smoke-build --bridge bridge-build
+```
+
+仅在单卡 C500 上执行下列命令。它先核验构建并自动执行三组合成样例，通过后才检查第 1 层 Q、V、out、gate、down 和合并 QKV（5120 × 10240），每项覆盖 M=1、16、128。输出文件必须不存在。
+
+```bash
+python agent_mvp/c500_bridge.py "$C500_MIXED" "$audit" --smoke smoke-build --bridge bridge-build \
+  --run --projection all --output bridge-result.json
+```
+
+先核对解包权重摘要，再用相同输入比较桥接输出与 Triton `(512,4)` 解包加 BF16 矩阵乘的输出。要求 BF16 字节完全一致，两路相对 FP32 参考的整批和最差单行相对 L2 都小于 1%。每次桥接调用会新建 Runtime，仅判正确性。上面的独立算子计时不经过桥接，不能作为整模或指定边端设备成绩。
 
 ## 64 层文本生成和本机自主优化
 

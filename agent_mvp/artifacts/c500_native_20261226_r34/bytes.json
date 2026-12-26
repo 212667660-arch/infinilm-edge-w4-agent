@@ -1,0 +1,9 @@
+{
+  "stage": "cpu_raw_bytes",
+  "fields": 1320,
+  "bytes": 11829637120,
+  "modules": 346,
+  "device_run": false,
+  "official_edge_verified": false,
+  "seconds": 10.859873093664646
+}
