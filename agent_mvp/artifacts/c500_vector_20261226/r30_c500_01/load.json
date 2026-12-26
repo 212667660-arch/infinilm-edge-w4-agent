@@ -1,0 +1,43 @@
+{
+  "scope": "Transformers on C500, raw AWQ -> temporary BF16 -> GEMM",
+  "native_w4": false,
+  "edge_w4": false,
+  "revision": "687c9f992120467f0b0a1b026697b3588921eee0",
+  "device": "MetaX C500",
+  "torch": "2.10.0+metax3.8.4.1",
+  "triton": "3.6.0",
+  "transformers": "5.17.0",
+  "parameters": 26895998464,
+  "layers": 64,
+  "slots": 851,
+  "quantized": 346,
+  "shards": 67,
+  "awq_hash_matches": 1320,
+  "bf16_raw_matches": 507,
+  "payload_bytes": 20081978368,
+  "decoded_shape_controls": [
+    "model.language_model.layers.1.linear_attn.out_proj.weight",
+    "model.language_model.layers.1.linear_attn.in_proj_qkv.weight",
+    "model.language_model.layers.1.linear_attn.in_proj_z.weight",
+    "model.language_model.layers.1.mlp.gate_proj.weight",
+    "model.language_model.layers.1.mlp.down_proj.weight"
+  ],
+  "allocated_bytes": 20276496896,
+  "verify_s": 19.42195839434862,
+  "load_s": 34.040914572775364,
+  "sha256": {
+    "c500_mixed_text.py": "31ac168da6b4ca571bb8d60e2ce7a485de977839403a37204c4f9ab733210d1f",
+    "c500_text.py": "49d06b9244d132a7c21227bd6a4fd75d704130d47399b2e8788ba04625742767",
+    "c500_awq.py": "a76b32c14e807bb93b1eb8cd1646599fe6ede116aef5f2810a1d49a65985c91f",
+    "mixed_awq.py": "970cb873285c6eb4f524f7a14f37ec2fdf5c895f4e4bf70b0c14f30da0171f75",
+    "mixed_slot_plan.json": "ebaf911d6187432cc2bb38a067dea49efd07cf7a523c191008dce22058a1a313",
+    "qwen38_ct_awq_full_verify_20261222.json": "2e5adb6fd5bdc5ef3d170fc0e7081d4ecbff7fd5dc0d7d44dfe6ac1e5bafb078",
+    "config.json": "62c7849d9e56d47a782774db7a4eb0cf5c1a616f2aec17a5129bd9f470efdf4b",
+    "model.safetensors.index.json": "ef72d75bf0624d4b8fe72641a0139fc5fe8569de3eb4c184481d33b56b1136ff",
+    "conversion.json": "760f68f9d7c216ab2289a09d098a779fe2a26a82cdbd927522d736d56664170d"
+  },
+  "source_sha256": {
+    "model-00002-of-00003.safetensors": "ae2e138d63147c0851adc22666cc559e80d822258e2374783d30a1dc22110382",
+    "model-00001-of-00003.safetensors": "6eac211c0dae8bbf023e6cd903b5b5bce34add7d6abd19367f90c95ba2a4758a"
+  }
+}

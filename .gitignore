@@ -5,6 +5,16 @@ __pycache__/
 *.key
 *.pem
 *.safetensors
+*.part
+*.offsets
+*.awq
+_review_build/stack-awq/
+_review_build/c500_*
+_review_build/ms-687c9f99/tokenizer*.json
+_review_build/ms-687c9f99/config.json
+_review_build/ms-687c9f99/model.safetensors.index.json
+_review_build/ms-687c9f99/chat_template.jinja
+_review_build/ms-687c9f99/generation_config.json
 *.bin
 *.pt
 *.pth

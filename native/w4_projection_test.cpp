@@ -19,15 +19,27 @@ struct Binding {
     std::shared_ptr<const infinilm::quantization::W4Execution> op;
 };
 
+static const std::vector<std::pair<size_t, size_t>> widths{
+    {5120, 2048}, {5120, 2048}, {5120, 6144}, {5120, 6144},
+    {6144, 5120}, {5120, 17408}, {5120, 17408}, {17408, 5120}};
+
+static Binding load_slot(infinilm::runtime::Runtime &rt, const nlohmann::json &config, size_t id,
+                         std::vector<char> *reuse);
+
 // Little-endian uint16 rows + uint16 projection slot, then BF16 input.
 // Slot zero preserves the original single-projection uint32 row header.
 static void stream_projection(infinilm::runtime::Runtime &rt,
-                              const std::vector<Binding> &bindings) {
+                              const std::vector<Binding> &bindings, const nlohmann::json *stack = nullptr,
+                              bool tune = false) {
     using namespace infinilm::runtime;
 #ifdef _WIN32
     if (_setmode(_fileno(stdin), _O_BINARY) < 0 || _setmode(_fileno(stdout), _O_BINARY) < 0)
         throw std::runtime_error("cannot set binary pipe mode");
 #endif
+    Binding current{};
+    std::vector<Binding> pinned(9 * 8);
+    std::vector<char> scratch;
+    size_t mode = 0;
     for (;;) {
         uint32_t header = 0;
         if (!std::cin.read(reinterpret_cast<char *>(&header), sizeof(header))) {
@@ -35,8 +47,32 @@ static void stream_projection(infinilm::runtime::Runtime &rt,
             throw std::runtime_error("short row count");
         }
         const size_t m = header & 0xffff;
+        if (tune && (header >> 16) == 0xffff && m <= 3) {
+            // Keep the same warmed weights allocated during both sides of a timing pair.
+            mode = m;
+            current = {};
+            if (!std::cout.put(static_cast<char>(mode)).flush()) throw std::runtime_error("mode ack failed");
+            continue;
+        }
         if (m == 0 || m > 128) throw std::invalid_argument("invalid row count");
-        const auto &[k, n, op] = bindings.at(header >> 16);
+        const size_t id = header >> 16;
+        if (stack) {
+            current = {};
+            const size_t keep = mode == 1 ? 4 : mode == 2 ? 8 : 0;
+            if (keep && id / 8 <= keep) {
+                auto &slot = pinned.at(id);
+                if (!slot.op) {
+                    size_t free = 0, total = 0;
+                    if (cudaMemGetInfo(&free, &total) != cudaSuccess || free < (size_t(1536) << 20))
+                        throw std::runtime_error("insufficient free GPU memory to pin weights");
+                    slot = load_slot(rt, *stack, id, nullptr);
+                }
+                current = slot;
+            } else {
+                current = load_slot(rt, *stack, id, mode == 3 ? &scratch : nullptr);
+            }
+        }
+        const auto &[k, n, op] = stack ? current : bindings.at(id);
         auto x = Tensor::empty(rt, {m, k}, DataType::kBFloat16);
         std::vector<char> buf(x->nbytes());
         if (!std::cin.read(buf.data(), buf.size())) throw std::runtime_error("short BF16 input");
@@ -133,44 +169,61 @@ static void compare_qkvz(infinilm::runtime::Runtime &rt, const infinilm::quantiz
     std::puts(timing.dump().c_str());
 }
 
-static auto read_fixture(infinilm::runtime::Runtime &rt, const char *path, size_t k, size_t n) {
+static auto read_fixture(infinilm::runtime::Runtime &rt, const char *path, size_t k, size_t n,
+                         bool weights_only = false, std::vector<char> *reuse = nullptr) {
     using namespace infinilm::runtime;
     using namespace infinilm::quantization;
     constexpr size_t group = 128;
-    if (std::filesystem::file_size(path) != k*n/2 + (k/group)*n*5/2 + 128*k*2) {
+    if (std::filesystem::file_size(path) != k*n/2 + (k/group)*n*5/2 + (weights_only ? 0 : 128*k*2)) {
         throw std::invalid_argument("incorrect fixture size for K,N");
     }
     std::ifstream in(path, std::ios::binary);
     in.exceptions(std::ios::badbit | std::ios::failbit);
     auto read = [&](Shape shape, DataType dtype) {
         auto tensor = Tensor::empty(rt, shape, dtype);
-        std::vector<char> bytes(tensor->nbytes());
-        in.read(bytes.data(), bytes.size());
-        rt.memcpyH2D(tensor->data(), bytes.data(), bytes.size(), false);
+        std::vector<char> local;
+        auto &bytes = reuse ? *reuse : local;
+        if (bytes.size() < tensor->nbytes()) bytes.resize(tensor->nbytes());
+        in.read(bytes.data(), tensor->nbytes());
+        rt.memcpyH2D(tensor->data(), bytes.data(), tensor->nbytes(), false);
         return tensor;
     };
     ParamsMap raw;
     raw["qweight"] = read({k, n / 8}, DataType::kInt32);
     raw["qzeros"] = read({k / group, n / 8}, DataType::kInt32);
     raw["scales"] = read({k / group, n}, DataType::kBFloat16);
-    auto x = read({128, k}, DataType::kBFloat16);
+    auto x = weights_only ? Tensor{} : read({128, k}, DataType::kBFloat16);
     if (in.peek() != EOF) {
         throw std::runtime_error("unexpected trailing fixture bytes");
     }
     return std::make_pair(std::move(raw), std::move(x));
 }
 
+// Layer 0 is dense. Every fourth layer has dense Q/K/V and starts at output slot 4.
+static Binding load_slot(infinilm::runtime::Runtime &rt, const nlohmann::json &config, size_t id,
+                         std::vector<char> *reuse) {
+    const size_t layer = id / 8, slot = id % 8;
+    if (layer == 0 || layer >= 64 || (layer % 4 == 3 && slot < 4))
+        throw std::invalid_argument("invalid Qwen W4 slot");
+    const auto [k, n] = widths.at(slot);
+    auto fixture = read_fixture(rt, (std::to_string(id) + ".awq").c_str(), k, n, true, reuse);
+    return {k, n, infinilm::quantization::W4Execution::prepare(rt, fixture.first, config, -1)};
+}
+
 int main(int argc, char **argv) try {
     using namespace infinilm::runtime;
     using namespace infinilm::quantization;
     const nlohmann::json config{{"quant_method", "awq"}, {"bits", 4}, {"group_size", 128}, {"version", "gemm"}};
+    if (argc == 2 && (std::string(argv[1]) == "--stack" || std::string(argv[1]) == "--tune")) {
+        auto rt = Runtime::create({Device::Type::kNvidia, 0});
+        stream_projection(*rt, {}, &config, std::string(argv[1]) == "--tune");
+        return 0;
+    }
     if (argc == 10 && std::string(argv[1]) == "--layer") {
         // Q, K, V, Z, attention output, gate, up, down. One Runtime owns all eight.
         auto rt = Runtime::create({Device::Type::kNvidia, 0});
         std::vector<Binding> bindings;
-        for (auto [k, n] : std::vector<std::pair<size_t, size_t>>{
-                 {5120, 2048}, {5120, 2048}, {5120, 6144}, {5120, 6144},
-                 {6144, 5120}, {5120, 17408}, {5120, 17408}, {17408, 5120}}) {
+        for (auto [k, n] : widths) {
             auto fixture = read_fixture(*rt, argv[2 + bindings.size()], k, n);
             bindings.push_back({k, n, W4Execution::prepare(*rt, fixture.first, config, -1)});
         }

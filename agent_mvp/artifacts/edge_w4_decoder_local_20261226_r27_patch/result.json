@@ -1,0 +1,29 @@
+{
+  "choice": "patched",
+  "median_us": {
+    "B": 42522637.099999994,
+    "patched": 34670732.5
+  },
+  "request_median_us": {
+    "B": {
+      "integer": 29257292.5,
+      "letter": 13153193.7
+    },
+    "patched": {
+      "integer": 23450366.5,
+      "letter": 11238949.8
+    }
+  },
+  "speedup": 1.2264706867672899,
+  "reason": "accepted",
+  "passing_pairs": 9,
+  "regressions": [],
+  "accepted": true,
+  "samples_sha256": "d369f16df8277a9ff89ff2db9a2c075e172a8040eb9422790b2b3f117edd069d",
+  "official_edge_verified": false,
+  "parent": "B",
+  "buffer": "B",
+  "parent_sha256": "5807023630d373a3b4604c2675f22daed2ebc8fa48a6afd7a82435b69623ea69",
+  "patch_sha256": "f28891a25f3e44fbe53b2fcee5ed71601a99588774886834d2cdf2faef4c09f1",
+  "build_sha256": "7e52f725e1023cd810be2b721778ea79a71f8909b16121413fd016608ef88ade"
+}

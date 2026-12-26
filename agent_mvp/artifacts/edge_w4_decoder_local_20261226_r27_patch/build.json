@@ -1,0 +1,46 @@
+{
+  "parent": "B",
+  "choice": "B",
+  "original": "1fc872ffbd83413ba62fcd4812ce6902c3bfa9a1b495fbbb17cc29bbb51469f7",
+  "patched": "4f75a8fcccd45de1a22507e293d6456819c8be68b5805f492bbeb93287d8689b",
+  "runtime": {
+    "device": "NVIDIA GeForce RTX 4060 Laptop GPU, 621.01",
+    "build": {
+      "test_w4_projection.exe": "4b4c15135e2d587d17307df1b0ad985e4c4be0cca693fd56315d0f4ee528f9f9",
+      "infiniops.dll": "95a17b0699bea4b96400318d72153ce2b372b18c34da12a6e20b0263d8b042a8",
+      "infinirt.dll": "04ac81ccdf9475e2309896181337f98c0d01a9f1050edbc3f89055e8ac4da17d"
+    },
+    "torch": "2.8.0+cpu",
+    "transformers": "4.57.6",
+    "threads": 4,
+    "revision": "687c9f992120467f0b0a1b026697b3588921eee0",
+    "quantized": 346,
+    "native_projections": 440,
+    "layers": 64,
+    "awq_fields": 1320,
+    "implementation": "InfiniLM W4Execution Marlin + CPU dense and attention",
+    "official_edge_verified": false,
+    "pure_infinilm": false,
+    "model_sha256": {
+      "model-00002-of-00003.safetensors": "ae2e138d63147c0851adc22666cc559e80d822258e2374783d30a1dc22110382",
+      "model-00001-of-00003.safetensors": "6eac211c0dae8bbf023e6cd903b5b5bce34add7d6abd19367f90c95ba2a4758a"
+    }
+  },
+  "objects": {
+    "context_impl.obj": "678df7c59eb5b46a6b3118952d6f1e04493e8d25310097988fa2e298ad0d6fde",
+    "copy.obj": "b6623f1736ea0c8d0e4f33e7ec649ea59c92ee0e5836e5dee043cfebffdaeb0d",
+    "custom_types.obj": "88417d98c35c431e2b78da5db8887ce57aee55c07cea8e32c608aef1f842a68e",
+    "device.obj": "4bc75f9fd9f4e9f99f504ebaa8ed54a51dff72ff6ad140bbb84d1f2ea0383911",
+    "dtype.obj": "695444d1198889f0de7d56a29d8b2a33fc476ea0c87b17e978c923624a720a2b",
+    "graph.obj": "fe77c199d85c2f6f82ad1442d0dcd5bdb36f38ca50ff91a5675f2f3594ac4bc8",
+    "io.obj": "9b4d001472e83cce1ec9013cb331424c9405939926d8f5da73f406b090559d61",
+    "memory.obj": "7f79b87e160497068778bad703bd45a2db99ba16889dd82e99cce34a51b3c594",
+    "op_trace.obj": "28d2601ed8ad253b6e8abb9818357a0f78357341f6f8906882b215d665b71c3c",
+    "runtime.obj": "91a99e76631f9f715b29867e10ee08fb396985514a585267a48980489aff7a6d",
+    "tensor.obj": "4f80adbe9d7d87e1cf80ce0d7eee98442d01a0b69b1980c87e057afca66e19b2",
+    "view.obj": "bebedc13598d56eaa55427a524b4cd1749b6dd0e1df951e092cae9a89474db2c",
+    "w4_execution.obj": "9b43cc1d1b30b676611f678f02f71f3cfff245cc70ba3a549fed1861c38328cf",
+    "w4_marlin_adapter.obj": "86117342750718246b6f94169f8636dd76164cfeae77e7f3aea4c5fe8e530c81"
+  },
+  "build_sha256": "439222aba83d316020f513662fa28c8c3901c1604bb97324a98e20f24f1375ed"
+}

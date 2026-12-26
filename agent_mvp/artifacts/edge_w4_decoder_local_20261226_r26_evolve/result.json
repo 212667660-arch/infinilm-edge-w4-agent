@@ -1,0 +1,24 @@
+{
+  "choice": "B",
+  "median_us": {
+    "baseline": 48224297.0,
+    "B": 43129728.8
+  },
+  "request_median_us": {
+    "baseline": {
+      "integer": 33521706.8,
+      "letter": 14580808.6
+    },
+    "B": {
+      "integer": 29782227.8,
+      "letter": 13340733.2
+    }
+  },
+  "speedup": 1.118121962315701,
+  "reason": "accepted",
+  "passing_pairs": 9,
+  "regressions": [],
+  "accepted": true,
+  "samples_sha256": "aa12c5158591fccff2a1d835994ebcfbe1f924ca2328d052a811aa99f282a4e3",
+  "official_edge_verified": false
+}

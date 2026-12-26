@@ -1,0 +1,11 @@
+--- a/w4_projection_test.cpp
++++ b/w4_projection_test.cpp
+@@ -58,7 +58,7 @@
+         const size_t id = header >> 16;
+         if (stack) {
+             current = {};
+-            const size_t keep = mode == 1 ? 4 : mode == 2 ? 8 : 0;
++            const size_t keep = mode == 1 ? 4 : mode == 2 ? 8 : mode == 3 ? 8 : 0;
+             if (keep && id / 8 <= keep) {
+                 auto &slot = pinned.at(id);
+                 if (!slot.op) {

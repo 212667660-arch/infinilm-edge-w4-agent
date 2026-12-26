@@ -26,9 +26,26 @@ __global__ void unpack_awq(const uint32_t* weights, const uint32_t* zeros,
     out[i] = __float2bfloat16(float(q - z) * __bfloat162float(scales[g]));
 }
 
+// One thread decodes one complete AWQ word. N is always a multiple of 8.
+__global__ void unpack_words(const uint32_t* weights, const uint32_t* zeros,
+                             const __maca_bfloat16* scales, __maca_bfloat16* out,
+                             unsigned K, unsigned N, unsigned G) {
+    const uint64_t word = uint64_t(blockIdx.x) * blockDim.x + threadIdx.x;
+    const unsigned stride = N / 8;
+    if (word >= uint64_t(K) * stride) return;
+    const uint64_t group = (word / stride / (K / G)) * stride + word % stride;
+    const uint32_t w = weights[word], z = zeros[group];
+    #pragma unroll
+    for (unsigned j = 0; j < 8; ++j) {
+        const unsigned shift = (j % 2) * 16 + (j / 2) * 4;
+        const int diff = int((w >> shift) & 15u) - int((z >> shift) & 15u);
+        out[word * 8 + j] = __float2bfloat16(float(diff) * __bfloat162float(scales[group * 8 + j]));
+    }
+}
+
 int project_awq_impl(void* x, void* w, void* z, void* s, void* expanded, void* y,
                      void* stream, int rows, int device, int K, int N, int G,
-                     char* error, size_t capacity) noexcept {
+                     char* error, size_t capacity, bool words = false) noexcept {
     using namespace infini::ops;
     try {
         if (!x || !w || !z || !s || !expanded || !y || rows <= 0 ||
@@ -44,11 +61,17 @@ int project_awq_impl(void* x, void* w, void* z, void* s, void* expanded, void* y
         if (mcGetDevice(&current) != mcSuccess || current != device) {
             throw std::runtime_error("Active MACA device differs from PyTorch");
         }
-        const unsigned blocks = static_cast<unsigned>((total + 255) / 256);
-        unpack_awq<<<blocks, 256, 0, static_cast<mcStream_t>(stream)>>>(
-            static_cast<const uint32_t*>(w), static_cast<const uint32_t*>(z),
-            static_cast<const __maca_bfloat16*>(s), static_cast<__maca_bfloat16*>(expanded),
-            static_cast<unsigned>(K), static_cast<unsigned>(N), static_cast<unsigned>(G));
+        const unsigned blocks = static_cast<unsigned>(((words ? total / 8 : total) + 255) / 256);
+        const auto* weight = static_cast<const uint32_t*>(w);
+        const auto* zero = static_cast<const uint32_t*>(z);
+        const auto* scale = static_cast<const __maca_bfloat16*>(s);
+        auto* decoded = static_cast<__maca_bfloat16*>(expanded);
+        auto queue = static_cast<mcStream_t>(stream);
+        if (words) {
+            unpack_words<<<blocks, 256, 0, queue>>>(weight, zero, scale, decoded, K, N, G);
+        } else {
+            unpack_awq<<<blocks, 256, 0, queue>>>(weight, zero, scale, decoded, K, N, G);
+        }
         const auto status = mcGetLastError();
         if (status != mcSuccess) {
             throw std::runtime_error("AWQ launch failed " + std::to_string(int(status)));
@@ -73,6 +96,14 @@ int project_awq_impl(void* x, void* w, void* z, void* s, void* expanded, void* y
     return 1;
 }
 }  // namespace
+
+extern "C" __attribute__((visibility("default")))
+int project_awq_words(void* x, void* w, void* z, void* s, void* expanded, void* y,
+                      void* stream, int rows, int device, int K, int N, int G,
+                      char* error, size_t capacity) noexcept {
+    return project_awq_impl(x, w, z, s, expanded, y, stream, rows, device, K, N, G,
+                            error, capacity, true);
+}
 
 extern "C" __attribute__((visibility("default")))
 int project_awq_dynamic(void* x, void* w, void* z, void* s, void* expanded, void* y,

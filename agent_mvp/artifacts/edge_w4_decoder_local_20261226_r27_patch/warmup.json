@@ -1,0 +1,28 @@
+[
+  {
+    "side": "patched",
+    "cases": {
+      "integer": {
+        "us": 24957588.2,
+        "sha256": "4bbe8cc81766159a02f574d8c00e6c99ce3c7009f25b00e86520036138f6b519"
+      },
+      "letter": {
+        "us": 11296721.2,
+        "sha256": "b0db431cd8e5db79c39ae5bdc26371ada3ef0bb177d8b2f8a7349ae6468017a7"
+      }
+    }
+  },
+  {
+    "side": "B",
+    "cases": {
+      "integer": {
+        "us": 30008194.1,
+        "sha256": "4bbe8cc81766159a02f574d8c00e6c99ce3c7009f25b00e86520036138f6b519"
+      },
+      "letter": {
+        "us": 13257272.7,
+        "sha256": "b0db431cd8e5db79c39ae5bdc26371ada3ef0bb177d8b2f8a7349ae6468017a7"
+      }
+    }
+  }
+]

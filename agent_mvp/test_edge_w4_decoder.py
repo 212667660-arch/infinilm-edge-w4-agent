@@ -11,6 +11,68 @@ import edge_w4_decoder as decoder
 
 
 class DecoderReplayTest(unittest.TestCase):
+    def test_full_stack_rejects_changed_input_layer_cache_or_timing(self):
+        import edge_w4_evolve as e
+        stack = e.stack
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            for key in ('integer', 'letter'):
+                shutil.copyfile(stack.OUTPUT / (key+'.json'), out / (key+'.json'))
+            self.assertTrue(stack.audit(out)['passed'])
+            for change in ('input', 'layer', 'cache'):
+                data = e.read_json(stack.OUTPUT / 'integer.json')
+                if change == 'input':
+                    data['input_ids'][0] += 1
+                elif change == 'layer':
+                    del data['steps'][0]['layers'][31]
+                else:
+                    data['cache_sha256'][1].pop()
+                decoder.write_json(out / 'integer.json', data)
+                with self.assertRaises(ValueError):
+                    stack.audit(out)
+            for name in ('rank.json', 'warmup.json', 'samples.json'):
+                shutil.copyfile(e.OUTPUT / name, out / name)
+            self.assertEqual(e.audit(out), e.read_json(e.OUTPUT/'result.json'))
+            for change in ('reverse', 'digest', 'slow'):
+                data = e.read_json(e.OUTPUT/'samples.json')
+                if change == 'reverse':
+                    data['trials'][3].reverse()
+                elif change == 'digest':
+                    data['trials'][0][1]['cases']['letter']['sha256'] = '0'*64
+                else:
+                    for pair in data['trials']:
+                        for row in pair:
+                            if row['side'] == 'B':
+                                row['cases']['letter']['us'] = 16e6
+                                row['cases']['integer']['us'] = 10e6
+                decoder.write_json(out/'samples.json', data)
+                if change == 'slow':
+                    self.assertFalse(e.audit(out)['accepted'])
+                    self.assertEqual(e.audit(out)['regressions'], ['letter'])
+                else:
+                    with self.assertRaises(ValueError):
+                        e.audit(out)
+
+    def test_stack_slot_coverage_and_incremental_attention(self):
+        import edge_w4_stack as stack
+        refs = stack.mix.reference(stack.mix.AUDIT)
+        fields = [key for i in range(1, 64) for _, keys, _ in stack.parts(i, refs) for key in keys]
+        self.assertEqual(len(fields), 1320)
+        self.assertEqual(set(fields), set(refs))
+        gen = torch.Generator().manual_seed(728)
+        w = {f'{name}_proj.weight': torch.randn(n, 32, generator=gen).bfloat16() * .03
+             for name, n in [('q', 12288), ('k', 1024), ('v', 1024)]}
+        w.update({k+'_norm.weight': torch.randn(256, generator=gen).bfloat16() * .1 for k in 'qk'})
+        x = torch.randn(11, 32, generator=gen).bfloat16()
+        ref, cache = stack.attention(x, w, None)
+        prefix, prior = stack.attention(x[:-1], w, None)
+        last, actual = stack.attention(x[-1:], w, prior)
+        self.assertTrue(torch.equal(torch.cat([prefix, last]), ref))
+        self.assertTrue(all(torch.equal(a, b) for a, b in zip(cache, actual)))
+        self.assertFalse(torch.equal(stack.attention(x[-1:], w, None)[0], last))
+        with self.assertRaises(ValueError):
+            stack.attention(x[-2:], w, prior)
+
     def test_prefill_rejects_stale_feedback_changed_scores_and_missing_cache(self):
         import edge_w4_prefill as p
         ref = p.arrivals.reference(*p.text.setup())

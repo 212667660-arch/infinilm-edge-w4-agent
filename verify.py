@@ -11,10 +11,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parent / 'agent_mvp'))
 import edge_w4_agent as agent
 import edge_w4_arrivals as arrivals
 import edge_w4_batch as batch
+import edge_w4_evolve as evolve
 import edge_w4_native_agent as native
 import edge_w4_paired as paired
+import edge_w4_patch as patch
+import c500_replay
 import edge_w4_prefill as prefill
 import edge_w4_resident as resident
+import edge_w4_stack as stack
 import edge_w4_text as text
 import edge_w4_two_layers as layers
 import mixed_awq as mix
@@ -241,7 +245,29 @@ def main():
     for name, row in retry['timing']['results'].items():
         print(f"Prefill {name}: {row['speedup']:.4f}x, {row['passing_pairs']}/9 pairs, {row['reason']}, "
               f"regressions: {row['regressions']}")
-    print('PASS: offline evidence replay only. No full-model or contest-device performance claim.')
+    generation = stack.audit(stack.OUTPUT)
+    require(generation == read_json(stack.OUTPUT / 'result.json') and generation['passed'] and
+            digest(stack.OUTPUT / 'result.json') == 'b25fdba6be6b7bae8f8287b34cf4781c4efc9bf017e7e4e31c9f881cdd435826',
+            '64-layer control generation')
+    require(generation['cases']['integer']['tokens'] == read_json(
+        native.ART / 'c500_mixed_runtime_20261223_r4/generation.jsonl')['output_token_ids']
+        and generation['cases']['letter']['tokens'] == [read_json(prefill.RETRY/'rank.json')['top_ids'][0]],
+        'C500 control tokens')
+    print('64-layer hybrid: InfiniLM W4 + CPU, control tokens 42/EOS and B match C500')
+    decision = evolve.audit(evolve.OUTPUT)
+    require(decision == read_json(evolve.OUTPUT / 'result.json') and decision['accepted']
+            and digest(evolve.OUTPUT/'result.json') == '5807023630d373a3b4604c2675f22daed2ebc8fa48a6afd7a82435b69623ea69'
+            and digest(evolve.OUTPUT/'warmup.json') == '10cf5c7e45042089dc46b9fc1347c875e0eaaf3158e2b81323d908038c0d2776',
+            'local model selection and paired timing')
+    print(f"64-layer local trial: {decision['choice']} {decision['speedup']:.4f}x, {decision['passing_pairs']}/9 pairs")
+    patched = patch.audit(patch.OUTPUT)
+    require(patched == read_json(patch.OUTPUT / 'result.json') and patched['accepted']
+            and digest(patch.OUTPUT/'result.json') == '3f16bab00fda9052a46f2eb5dda602c95e2da96055cebe38ac39ce81ec88ccde',
+            'stream buffer patch and paired timing')
+    print(f"Host buffer patch: {patched['speedup']:.4f}x, {patched['passing_pairs']}/9 pairs")
+    for label, trial in [('short', c500_replay.audit()), ('multi-token', c500_replay.audit_long())]:
+        print(f"C500 AWQ + BF16 {label}: latency down {trial['latency_reduction']:.4%}")
+    print('PASS: offline evidence replay only. No contest-device performance claim.')
 
 
 if __name__ == '__main__':

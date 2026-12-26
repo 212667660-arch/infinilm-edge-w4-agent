@@ -1,0 +1,483 @@
+{
+  "runtime": {
+    "device": "NVIDIA GeForce RTX 4060 Laptop GPU, 621.01",
+    "build": {
+      "test_w4_projection.exe": "45aba41a37870d37121265b28bf44b6e951e405efb83fc0492b60bd8997978d3",
+      "infiniops.dll": "95a17b0699bea4b96400318d72153ce2b372b18c34da12a6e20b0263d8b042a8",
+      "infinirt.dll": "04ac81ccdf9475e2309896181337f98c0d01a9f1050edbc3f89055e8ac4da17d"
+    },
+    "torch": "2.8.0+cpu",
+    "transformers": "4.57.6",
+    "threads": 4,
+    "revision": "687c9f992120467f0b0a1b026697b3588921eee0",
+    "quantized": 346,
+    "native_projections": 440,
+    "layers": 64,
+    "awq_fields": 1320,
+    "implementation": "InfiniLM W4Execution Marlin + CPU dense and attention",
+    "official_edge_verified": false,
+    "pure_infinilm": false,
+    "model_sha256": {
+      "model-00002-of-00003.safetensors": "ae2e138d63147c0851adc22666cc559e80d822258e2374783d30a1dc22110382",
+      "model-00001-of-00003.safetensors": "6eac211c0dae8bbf023e6cd903b5b5bce34add7d6abd19367f90c95ba2a4758a"
+    }
+  },
+  "request": {
+    "prompt": "Optimize repeated Qwen W4 inference. First token 17.32s, next 14.65s. Each token reloads 11 GB across 440 projections. Spare GPU budget 3 GB. Choose fastest exact trial: A cache 4 layers (1.4 GB), B cache 8 layers (2.8 GB), C reuse CPU read buffer only. Answer only A, B or C.",
+    "choices": [
+      "A",
+      "B",
+      "C"
+    ]
+  },
+  "input_ids": [
+    248045,
+    846,
+    198,
+    20711,
+    11514,
+    11173,
+    1167,
+    16451,
+    457,
+    19,
+    42903,
+    13,
+    5339,
+    3817,
+    220,
+    16,
+    22,
+    13,
+    18,
+    17,
+    82,
+    11,
+    1727,
+    220,
+    16,
+    19,
+    13,
+    21,
+    20,
+    82,
+    13,
+    8618,
+    3817,
+    18084,
+    82,
+    220,
+    16,
+    16,
+    18295,
+    3808,
+    220,
+    19,
+    19,
+    15,
+    39141,
+    13,
+    91920,
+    21966,
+    7786,
+    220,
+    18,
+    18295,
+    13,
+    21513,
+    24830,
+    4581,
+    8818,
+    25,
+    357,
+    6297,
+    220,
+    19,
+    13224,
+    318,
+    16,
+    13,
+    19,
+    18295,
+    681,
+    417,
+    6297,
+    220,
+    23,
+    13224,
+    318,
+    17,
+    13,
+    23,
+    18295,
+    681,
+    351,
+    25147,
+    13540,
+    1301,
+    4011,
+    1132,
+    13,
+    21134,
+    1132,
+    357,
+    11,
+    417,
+    466,
+    351,
+    13,
+    248046,
+    198,
+    248045,
+    74455,
+    198,
+    248068,
+    271,
+    248069,
+    271
+  ],
+  "token_ids": {
+    "A": [
+      32
+    ],
+    "B": [
+      33
+    ],
+    "C": [
+      34
+    ]
+  },
+  "logits": {
+    "A": 21.75,
+    "B": 23.5,
+    "C": 21.875
+  },
+  "choice": "B",
+  "top_id": 33,
+  "trace": {
+    "seconds": 21.8431499,
+    "layers": [
+      {
+        "layer": 0,
+        "seconds": 1.445747499999996,
+        "hidden": "9d80bfdd2a572d0449643ef1a738957e2864fe0a5ad01d76b29d7d98a410293d"
+      },
+      {
+        "layer": 1,
+        "seconds": 0.3007361999999958,
+        "hidden": "4855f6a057bdddb87434616d0a521520cf07c9cfe1ed479ca09b9ac0d4e5ee58"
+      },
+      {
+        "layer": 2,
+        "seconds": 0.25673069999999854,
+        "hidden": "f95f2d937433891a1fb7453e2931a31444e56c774ccaa0a69dba0b25e4b2be6c"
+      },
+      {
+        "layer": 3,
+        "seconds": 0.4599104000000054,
+        "hidden": "75bace7092a2eb2b641a94552b8a9060d08da782155b07579a86ccaec4071789"
+      },
+      {
+        "layer": 4,
+        "seconds": 0.25987539999999854,
+        "hidden": "180eb973bd183d3ea3a2dee194286c73aac8845a504b31f0e2bd75d989aeefdc"
+      },
+      {
+        "layer": 5,
+        "seconds": 0.25430310000000134,
+        "hidden": "f675273e1eab21109c22d58026e2bea23a36e36417a48c38e7b23e03d0f7dc94"
+      },
+      {
+        "layer": 6,
+        "seconds": 0.2505987999999988,
+        "hidden": "29591ce6721e1b75b5b7515dcc960788c97c5a930cc3718cc58fd03c8ddd80c0"
+      },
+      {
+        "layer": 7,
+        "seconds": 0.44187649999999934,
+        "hidden": "aae62b6df2b18735c511b6515678ab065b01b568e7d19ba346730d8f1f52cc2d"
+      },
+      {
+        "layer": 8,
+        "seconds": 0.26117640000000364,
+        "hidden": "1e13b73ccb1b9ce793d8ea8e5f9f4696860262b9502c59bd9d538e471a1df8e6"
+      },
+      {
+        "layer": 9,
+        "seconds": 0.2500068000000013,
+        "hidden": "8576940be4cd469d06bf8b5f9022bd178f8aaa44e108985aec86561321894d84"
+      },
+      {
+        "layer": 10,
+        "seconds": 0.2566533999999976,
+        "hidden": "de8c4533c00f8c2040460637688b396310cd33afc518ae5d6f317ca29b06691f"
+      },
+      {
+        "layer": 11,
+        "seconds": 0.45022819999999797,
+        "hidden": "2280db83b0e4623aeca907174289797110646ff220dc376bc8b4a6a6e652faf1"
+      },
+      {
+        "layer": 12,
+        "seconds": 0.25643920000000264,
+        "hidden": "89e90cda753696975a08325dfdeef795eb07eecaecb96b91a730d5016901e50b"
+      },
+      {
+        "layer": 13,
+        "seconds": 0.25018049999999903,
+        "hidden": "f8cd544fe87b6bd7d9e6db539a3218ea81684b97cb6300a9005700384d3d60cf"
+      },
+      {
+        "layer": 14,
+        "seconds": 0.2562901000000011,
+        "hidden": "227854dcdc4e0161fa40ea3e36ff607c2ff5b6e04931648a8e4c5cfa6ac7959c"
+      },
+      {
+        "layer": 15,
+        "seconds": 0.4562919999999977,
+        "hidden": "10291222b7859aca63c313e66d9abc414d4d1ae07ade2a91115bbbc81b4a6d47"
+      },
+      {
+        "layer": 16,
+        "seconds": 0.22807240000000206,
+        "hidden": "90c5c052029dba3976df8049a45329004e3dbace15823108b9196a4f35d6c532"
+      },
+      {
+        "layer": 17,
+        "seconds": 0.22874079999999708,
+        "hidden": "1e501fad263a61cbc3db911b14a9b58b10cbfe818cc51e3894bd8a2069e03ef1"
+      },
+      {
+        "layer": 18,
+        "seconds": 0.23540489999999892,
+        "hidden": "37cdf86a58b700645d8544f278eef8dc9839582c562deea574f00d3610e912c0"
+      },
+      {
+        "layer": 19,
+        "seconds": 0.42179180000000116,
+        "hidden": "b15aaf23099b86ea3728be1ef5dc9a8dc213f337ab944d62dc1262321374133d"
+      },
+      {
+        "layer": 20,
+        "seconds": 0.2322482000000008,
+        "hidden": "18d098e393bbff3e457f150bea08c43b55c33b0f278036d7f78db93cf4227308"
+      },
+      {
+        "layer": 21,
+        "seconds": 0.23881270000000399,
+        "hidden": "db01e646a8fc5f39d3fb71d152b3dc73391c0c24fa7f5dc2522729b720363bac"
+      },
+      {
+        "layer": 22,
+        "seconds": 0.24473920000000504,
+        "hidden": "917fb17c8dbfe2f27a0e652b369fffc3224a65553fcb95331e6edc3656da0a77"
+      },
+      {
+        "layer": 23,
+        "seconds": 0.480795999999998,
+        "hidden": "3779bde93474540e205ad8e621af312db02f5c1cd60bc3eb3d00bfd3e122d6a1"
+      },
+      {
+        "layer": 24,
+        "seconds": 0.2334143999999938,
+        "hidden": "f6806b9754dc9c7130d624727ccb236684fbcc7ed57dddd7490798bb5a47ec29"
+      },
+      {
+        "layer": 25,
+        "seconds": 0.23383090000000095,
+        "hidden": "53019b3db802592018031d52782ee1113cb7ebacccb08eab67ad0a28217e0293"
+      },
+      {
+        "layer": 26,
+        "seconds": 0.23116699999999923,
+        "hidden": "7757d0917e825b36693dfd5ba282ce2f4ef2a63f8e3ad0cd5e054046722c2250"
+      },
+      {
+        "layer": 27,
+        "seconds": 0.43723870000000176,
+        "hidden": "64a33d8b51000f7e18411d57359bf0e6ad5a9a2293333a7620116bd22b340606"
+      },
+      {
+        "layer": 28,
+        "seconds": 0.23721760000000103,
+        "hidden": "03c18b12fefc3299fceef75dcf894a5cd1a2af70920aa4c001084d261cb5f8c4"
+      },
+      {
+        "layer": 29,
+        "seconds": 0.22771119999999456,
+        "hidden": "e568d1b2f8409573e782a1b7f727d2587e93ae10d9e75ba0c1a787cb4ccda8eb"
+      },
+      {
+        "layer": 30,
+        "seconds": 0.231998499999996,
+        "hidden": "19e808066361d64e12fd1712a21d174170fc16f56a9b8cda66c54c5a4071cae1"
+      },
+      {
+        "layer": 31,
+        "seconds": 0.44311309999999793,
+        "hidden": "c208eac14493770cd9bbe3d364548f4ab2ebb8387e885f0e97277df3f8c2a88d"
+      },
+      {
+        "layer": 32,
+        "seconds": 0.23440559999999522,
+        "hidden": "b4ef7478209e4de0b3ee628d2879e6db1cf448bc61c193f83fbf21bef0f24049"
+      },
+      {
+        "layer": 33,
+        "seconds": 0.2292685999999975,
+        "hidden": "a03a309497f8f04116079c321ec7a2e69bcde79ee1d2fd17dc083bb0bf092057"
+      },
+      {
+        "layer": 34,
+        "seconds": 0.23087650000000082,
+        "hidden": "29510eb47cf5c7494a0b7e6e381392a0b8345feb6e741ab68bc64ac64b5a71b0"
+      },
+      {
+        "layer": 35,
+        "seconds": 0.4248589000000038,
+        "hidden": "c1a471327f59e301ba32640c3712bf0e71b416296fba7d8e982acfd3e5293f3e"
+      },
+      {
+        "layer": 36,
+        "seconds": 0.22975670000000292,
+        "hidden": "2592ab40c4b5b9b6d69bbdf838230debe8dbbf23d1e9991b6fd35f8d3044beca"
+      },
+      {
+        "layer": 37,
+        "seconds": 0.2343455999999975,
+        "hidden": "4370a628bebcb7b5128234fd918ebde99bed441349108bd56203607185d49a0a"
+      },
+      {
+        "layer": 38,
+        "seconds": 0.23983530000000286,
+        "hidden": "7342295f074819a5af0e9e66babb2ef1bc25a9af282eb11e2a69f6756f605dbc"
+      },
+      {
+        "layer": 39,
+        "seconds": 0.46395009999999814,
+        "hidden": "f341cc748ff4b2fe100b703bc443b726e3f616baa6cea6507602e826ef88eb03"
+      },
+      {
+        "layer": 40,
+        "seconds": 0.2638350999999943,
+        "hidden": "4d4ea37fd32199a7652efda6e4b95ad4db9f6aaf503543b791af8e54f5fc757b"
+      },
+      {
+        "layer": 41,
+        "seconds": 0.3603214000000037,
+        "hidden": "2d887ca9c23b7ea08bba0d9adf8597f627b51cf2ab348a227ecf5a514c04d087"
+      },
+      {
+        "layer": 42,
+        "seconds": 0.3659458999999998,
+        "hidden": "89211545661950b9816a14273bba90f7f3f8399f36e1df641555d19e4ce0839d"
+      },
+      {
+        "layer": 43,
+        "seconds": 0.5009587999999994,
+        "hidden": "1d8f94372f08f62f5b7b2bea4f2bf43744e1dcada98703414630a8d0fed88e11"
+      },
+      {
+        "layer": 44,
+        "seconds": 0.23766919999999914,
+        "hidden": "46814d638cdb24c4c3c1b3b61d2b7e8f5250677442e2531da554f64299771178"
+      },
+      {
+        "layer": 45,
+        "seconds": 0.23472650000000073,
+        "hidden": "cc4f0217645e4feb23def350a4b44fee88690130a0b03b29acf5eab2cdfef916"
+      },
+      {
+        "layer": 46,
+        "seconds": 0.23224950000000177,
+        "hidden": "d8e26d48f674a1f914bae2e970f7426dfe4932af61312b2d7b7f80d665160a14"
+      },
+      {
+        "layer": 47,
+        "seconds": 0.42453539999999634,
+        "hidden": "5dcabe1da6cd3d5e3825c59e5e7f4467fb6f48ca0f9b67074a66183434d07f20"
+      },
+      {
+        "layer": 48,
+        "seconds": 0.23354539999999702,
+        "hidden": "06ba0bc10b7d04e95840804704096890c0c8a74cffae7fb65e2dcb26d15c5681"
+      },
+      {
+        "layer": 49,
+        "seconds": 0.23779329999999987,
+        "hidden": "a72089bf9782e67916c2bab1a1310d5b068373bd3e3ff667d75cefe001bba603"
+      },
+      {
+        "layer": 50,
+        "seconds": 0.23895279999999985,
+        "hidden": "8ba415d2eefd4105b8aa7ba4c7e60295691a4a5b8e4de62e1e3b5e7711bb2e0e"
+      },
+      {
+        "layer": 51,
+        "seconds": 0.4667135999999985,
+        "hidden": "1e4dc0edc60c7da13cabb1077d1f84acb032c174efc29fdd9f7a869272560ea3"
+      },
+      {
+        "layer": 52,
+        "seconds": 0.22860049999999887,
+        "hidden": "33fe2d0b50af4f26fa1c17670b3e52a5a17179f5c394cc2c12e2b1d909087b39"
+      },
+      {
+        "layer": 53,
+        "seconds": 0.23207250000000101,
+        "hidden": "50b36c19a8f6c3d7cb34858c9c3c35c561dd6e1986ba237e3c345ed4b6ab9cee"
+      },
+      {
+        "layer": 54,
+        "seconds": 0.2281936999999985,
+        "hidden": "329758e346bb6f41e3000156053441750e4237908264a62e33734a50d05f770d"
+      },
+      {
+        "layer": 55,
+        "seconds": 0.4468080999999984,
+        "hidden": "91ee3e291e3e4ef487f355f0b63ab33dc8dc5abb3135b69293d0f4c5971d0ac6"
+      },
+      {
+        "layer": 56,
+        "seconds": 0.23029900000000225,
+        "hidden": "027945f8c25849acb2f09d5280fde10f49af47445060272f120090dad911a850"
+      },
+      {
+        "layer": 57,
+        "seconds": 0.22830409999999546,
+        "hidden": "ecd5cf77e26c0c5abdd471d47498ead4687ed62f13334c0a799dc2afa9372909"
+      },
+      {
+        "layer": 58,
+        "seconds": 0.22936639999999642,
+        "hidden": "7e82b271f4aba9994901c41d01ef5fdd68c84f11fac367a124359d75d0f8fe16"
+      },
+      {
+        "layer": 59,
+        "seconds": 0.4294928999999996,
+        "hidden": "3ba7f79f837e9f3e78962722803502e618a7535092e5c7cb39cc94936da0d7f6"
+      },
+      {
+        "layer": 60,
+        "seconds": 0.2321162000000001,
+        "hidden": "62498e06db5de802fc3ceedb2e5548bfc283d787287d2f5e6d79d37ffd2a424f"
+      },
+      {
+        "layer": 61,
+        "seconds": 0.23026449999999699,
+        "hidden": "1482a562c6881604b5b77a9bfda7379b22ade455f8fb182b504dc11408705699"
+      },
+      {
+        "layer": 62,
+        "seconds": 0.23455760000000225,
+        "hidden": "bbd114d7e05fd367001c40840ab4598621aab09325f20898216544038443f671"
+      },
+      {
+        "layer": 63,
+        "seconds": 0.536442099999995,
+        "hidden": "1a56bddc0e811602a99950c17493e758c0b0823ed141583032882938e4e22b59"
+      }
+    ],
+    "logits": "cd35e17aacd85f0fa8c2165b318dc4f676255b9f87fd0a2b3168179730406889"
+  }
+}

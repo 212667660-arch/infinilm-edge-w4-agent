@@ -1,0 +1,52 @@
+{
+  "runtime": {
+    "device": "NVIDIA GeForce RTX 4060 Laptop GPU, 621.01",
+    "build": {
+      "test_w4_projection.exe": "2066dab6a22a0069a0afe72e6de5f78e6c8542cf34924be1fecbcb735e4f06e1",
+      "infiniops.dll": "95a17b0699bea4b96400318d72153ce2b372b18c34da12a6e20b0263d8b042a8",
+      "infinirt.dll": "04ac81ccdf9475e2309896181337f98c0d01a9f1050edbc3f89055e8ac4da17d"
+    },
+    "torch": "2.8.0+cpu",
+    "transformers": "4.57.6",
+    "threads": 4,
+    "revision": "687c9f992120467f0b0a1b026697b3588921eee0",
+    "quantized": 346,
+    "native_projections": 440,
+    "layers": 64,
+    "awq_fields": 1320,
+    "implementation": "InfiniLM W4Execution Marlin + CPU dense and attention",
+    "official_edge_verified": false,
+    "pure_infinilm": false,
+    "model_sha256": {
+      "model-00002-of-00003.safetensors": "ae2e138d63147c0851adc22666cc559e80d822258e2374783d30a1dc22110382",
+      "model-00001-of-00003.safetensors": "6eac211c0dae8bbf023e6cd903b5b5bce34add7d6abd19367f90c95ba2a4758a"
+    }
+  },
+  "cases": {
+    "integer": {
+      "tokens": [
+        19,
+        17,
+        248046
+      ],
+      "passed": true,
+      "sha256": "1f501ef6abc9d9787752404c4258b3e99d39ce5de2949ae8fdc8561430bd731c",
+      "step_s": [
+        17.32125430000002,
+        14.851507699999985,
+        14.45441199999999
+      ]
+    },
+    "letter": {
+      "tokens": [
+        33
+      ],
+      "passed": true,
+      "sha256": "e87257f2ed4065e0a79f9dc02d79f08fd9a54bc36bba05f259037037beb9b9d8",
+      "step_s": [
+        18.47164219999999
+      ]
+    }
+  },
+  "passed": true
+}

@@ -1,0 +1,284 @@
+{
+  "rank_sha256": "7da1cced13e018c52327ae2058c39aed94677ee99c73e0b164c2139acb1a8c2f",
+  "runtime": {
+    "device": "NVIDIA GeForce RTX 4060 Laptop GPU, 621.01",
+    "build": {
+      "test_w4_projection.exe": "45aba41a37870d37121265b28bf44b6e951e405efb83fc0492b60bd8997978d3",
+      "infiniops.dll": "95a17b0699bea4b96400318d72153ce2b372b18c34da12a6e20b0263d8b042a8",
+      "infinirt.dll": "04ac81ccdf9475e2309896181337f98c0d01a9f1050edbc3f89055e8ac4da17d"
+    },
+    "torch": "2.8.0+cpu",
+    "transformers": "4.57.6",
+    "threads": 4,
+    "revision": "687c9f992120467f0b0a1b026697b3588921eee0",
+    "quantized": 346,
+    "native_projections": 440,
+    "layers": 64,
+    "awq_fields": 1320,
+    "implementation": "InfiniLM W4Execution Marlin + CPU dense and attention",
+    "official_edge_verified": false,
+    "pure_infinilm": false,
+    "model_sha256": {
+      "model-00002-of-00003.safetensors": "ae2e138d63147c0851adc22666cc559e80d822258e2374783d30a1dc22110382",
+      "model-00001-of-00003.safetensors": "6eac211c0dae8bbf023e6cd903b5b5bce34add7d6abd19367f90c95ba2a4758a"
+    }
+  },
+  "reference": {
+    "integer": "4bbe8cc81766159a02f574d8c00e6c99ce3c7009f25b00e86520036138f6b519",
+    "letter": "b0db431cd8e5db79c39ae5bdc26371ada3ef0bb177d8b2f8a7349ae6468017a7"
+  },
+  "trials": [
+    [
+      {
+        "side": "baseline",
+        "cases": {
+          "integer": {
+            "us": 33475002.2,
+            "sha256": "4bbe8cc81766159a02f574d8c00e6c99ce3c7009f25b00e86520036138f6b519"
+          },
+          "letter": {
+            "us": 14580808.6,
+            "sha256": "b0db431cd8e5db79c39ae5bdc26371ada3ef0bb177d8b2f8a7349ae6468017a7"
+          }
+        }
+      },
+      {
+        "side": "B",
+        "cases": {
+          "integer": {
+            "us": 30757086.4,
+            "sha256": "4bbe8cc81766159a02f574d8c00e6c99ce3c7009f25b00e86520036138f6b519"
+          },
+          "letter": {
+            "us": 14290274.7,
+            "sha256": "b0db431cd8e5db79c39ae5bdc26371ada3ef0bb177d8b2f8a7349ae6468017a7"
+          }
+        }
+      }
+    ],
+    [
+      {
+        "side": "B",
+        "cases": {
+          "integer": {
+            "us": 30426095.8,
+            "sha256": "4bbe8cc81766159a02f574d8c00e6c99ce3c7009f25b00e86520036138f6b519"
+          },
+          "letter": {
+            "us": 13806941.5,
+            "sha256": "b0db431cd8e5db79c39ae5bdc26371ada3ef0bb177d8b2f8a7349ae6468017a7"
+          }
+        }
+      },
+      {
+        "side": "baseline",
+        "cases": {
+          "integer": {
+            "us": 33906714.9,
+            "sha256": "4bbe8cc81766159a02f574d8c00e6c99ce3c7009f25b00e86520036138f6b519"
+          },
+          "letter": {
+            "us": 14629584.0,
+            "sha256": "b0db431cd8e5db79c39ae5bdc26371ada3ef0bb177d8b2f8a7349ae6468017a7"
+          }
+        }
+      }
+    ],
+    [
+      {
+        "side": "baseline",
+        "cases": {
+          "integer": {
+            "us": 33217215.2,
+            "sha256": "4bbe8cc81766159a02f574d8c00e6c99ce3c7009f25b00e86520036138f6b519"
+          },
+          "letter": {
+            "us": 14570343.0,
+            "sha256": "b0db431cd8e5db79c39ae5bdc26371ada3ef0bb177d8b2f8a7349ae6468017a7"
+          }
+        }
+      },
+      {
+        "side": "B",
+        "cases": {
+          "integer": {
+            "us": 29882895.7,
+            "sha256": "4bbe8cc81766159a02f574d8c00e6c99ce3c7009f25b00e86520036138f6b519"
+          },
+          "letter": {
+            "us": 13440225.0,
+            "sha256": "b0db431cd8e5db79c39ae5bdc26371ada3ef0bb177d8b2f8a7349ae6468017a7"
+          }
+        }
+      }
+    ],
+    [
+      {
+        "side": "B",
+        "cases": {
+          "integer": {
+            "us": 29782227.8,
+            "sha256": "4bbe8cc81766159a02f574d8c00e6c99ce3c7009f25b00e86520036138f6b519"
+          },
+          "letter": {
+            "us": 13347501.0,
+            "sha256": "b0db431cd8e5db79c39ae5bdc26371ada3ef0bb177d8b2f8a7349ae6468017a7"
+          }
+        }
+      },
+      {
+        "side": "baseline",
+        "cases": {
+          "integer": {
+            "us": 33571239.2,
+            "sha256": "4bbe8cc81766159a02f574d8c00e6c99ce3c7009f25b00e86520036138f6b519"
+          },
+          "letter": {
+            "us": 14796173.8,
+            "sha256": "b0db431cd8e5db79c39ae5bdc26371ada3ef0bb177d8b2f8a7349ae6468017a7"
+          }
+        }
+      }
+    ],
+    [
+      {
+        "side": "baseline",
+        "cases": {
+          "integer": {
+            "us": 33282959.5,
+            "sha256": "4bbe8cc81766159a02f574d8c00e6c99ce3c7009f25b00e86520036138f6b519"
+          },
+          "letter": {
+            "us": 14526807.8,
+            "sha256": "b0db431cd8e5db79c39ae5bdc26371ada3ef0bb177d8b2f8a7349ae6468017a7"
+          }
+        }
+      },
+      {
+        "side": "B",
+        "cases": {
+          "integer": {
+            "us": 29695593.5,
+            "sha256": "4bbe8cc81766159a02f574d8c00e6c99ce3c7009f25b00e86520036138f6b519"
+          },
+          "letter": {
+            "us": 13244443.8,
+            "sha256": "b0db431cd8e5db79c39ae5bdc26371ada3ef0bb177d8b2f8a7349ae6468017a7"
+          }
+        }
+      }
+    ],
+    [
+      {
+        "side": "B",
+        "cases": {
+          "integer": {
+            "us": 29647383.0,
+            "sha256": "4bbe8cc81766159a02f574d8c00e6c99ce3c7009f25b00e86520036138f6b519"
+          },
+          "letter": {
+            "us": 13326144.1,
+            "sha256": "b0db431cd8e5db79c39ae5bdc26371ada3ef0bb177d8b2f8a7349ae6468017a7"
+          }
+        }
+      },
+      {
+        "side": "baseline",
+        "cases": {
+          "integer": {
+            "us": 33622158.3,
+            "sha256": "4bbe8cc81766159a02f574d8c00e6c99ce3c7009f25b00e86520036138f6b519"
+          },
+          "letter": {
+            "us": 14602138.7,
+            "sha256": "b0db431cd8e5db79c39ae5bdc26371ada3ef0bb177d8b2f8a7349ae6468017a7"
+          }
+        }
+      }
+    ],
+    [
+      {
+        "side": "baseline",
+        "cases": {
+          "integer": {
+            "us": 33180934.4,
+            "sha256": "4bbe8cc81766159a02f574d8c00e6c99ce3c7009f25b00e86520036138f6b519"
+          },
+          "letter": {
+            "us": 14571759.4,
+            "sha256": "b0db431cd8e5db79c39ae5bdc26371ada3ef0bb177d8b2f8a7349ae6468017a7"
+          }
+        }
+      },
+      {
+        "side": "B",
+        "cases": {
+          "integer": {
+            "us": 29600580.1,
+            "sha256": "4bbe8cc81766159a02f574d8c00e6c99ce3c7009f25b00e86520036138f6b519"
+          },
+          "letter": {
+            "us": 13340733.2,
+            "sha256": "b0db431cd8e5db79c39ae5bdc26371ada3ef0bb177d8b2f8a7349ae6468017a7"
+          }
+        }
+      }
+    ],
+    [
+      {
+        "side": "B",
+        "cases": {
+          "integer": {
+            "us": 29874682.4,
+            "sha256": "4bbe8cc81766159a02f574d8c00e6c99ce3c7009f25b00e86520036138f6b519"
+          },
+          "letter": {
+            "us": 13312225.2,
+            "sha256": "b0db431cd8e5db79c39ae5bdc26371ada3ef0bb177d8b2f8a7349ae6468017a7"
+          }
+        }
+      },
+      {
+        "side": "baseline",
+        "cases": {
+          "integer": {
+            "us": 33521706.8,
+            "sha256": "4bbe8cc81766159a02f574d8c00e6c99ce3c7009f25b00e86520036138f6b519"
+          },
+          "letter": {
+            "us": 17027735.2,
+            "sha256": "b0db431cd8e5db79c39ae5bdc26371ada3ef0bb177d8b2f8a7349ae6468017a7"
+          }
+        }
+      }
+    ],
+    [
+      {
+        "side": "baseline",
+        "cases": {
+          "integer": {
+            "us": 36270428.9,
+            "sha256": "4bbe8cc81766159a02f574d8c00e6c99ce3c7009f25b00e86520036138f6b519"
+          },
+          "letter": {
+            "us": 14514521.0,
+            "sha256": "b0db431cd8e5db79c39ae5bdc26371ada3ef0bb177d8b2f8a7349ae6468017a7"
+          }
+        }
+      },
+      {
+        "side": "B",
+        "cases": {
+          "integer": {
+            "us": 29356453.4,
+            "sha256": "4bbe8cc81766159a02f574d8c00e6c99ce3c7009f25b00e86520036138f6b519"
+          },
+          "letter": {
+            "us": 13214963.9,
+            "sha256": "b0db431cd8e5db79c39ae5bdc26371ada3ef0bb177d8b2f8a7349ae6468017a7"
+          }
+        }
+      }
+    ]
+  ]
+}
