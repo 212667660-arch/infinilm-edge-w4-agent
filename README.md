@@ -58,6 +58,9 @@ python agent_mvp/infinilm_patch/metax_provider/check_words.py
 ```
 
 该检查从源码提取两个内核，用 `float` 模拟 BF16，12 种形状共比对 3,335,920 个值并检查尾部越界。另在无卡 C500 实例上用 MACA、`mxcc` 和 MetaX PyTorch 编译通过，两个动态接口加载和空指针拒绝检查通过。**尚无这版内核的显卡精度或性能结果，也未接入 InfiniLM 整模执行。**
+### r34：接入 InfiniLM W4Execution 的无卡检查
+
+`metax_provider/w4_bridge.cpp` 把已有的 MetaX AWQ provider 接到 InfiniLM `W4Execution`，只接受无偏置、BF16、G128、`alpha=1` 的投影。`build_bridge.py` 复用已核验的对象文件，检查导出符号并拒绝空指针输入。`c500_bridge.py` 只读检查 67 个分片的头信息和 1,320 个 AWQ 字段；C500 上的原始权重字节按 CT 审计摘要复核通过。该版本仍没有显卡执行结果，也不代表官方边端验收。
 
 `SDK` 指向含 `InfiniRT/` 和 `InfiniOps/` 源码的父目录，`C500_MIXED` 指向前述混合权重导出。以下命令会新建 `native-build/`，核对动态库摘要、导出名和五个投影的索引，不读取权重张量：
 

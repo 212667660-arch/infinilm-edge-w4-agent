@@ -276,6 +276,16 @@ def main():
             and build['provider'] == digest(source / 'metax_provider/provider.maca')
             and build['smoke'] == digest(source / 'metax_provider/w4_smoke.cpp'), 'MetaX build sources')
     print('InfiniLM MetaX: source digests match link-only record; no device result.')
+    bridge = native.ART / 'c500_native_20261226_r34'
+    require(digest(source / 'metax_provider/w4_bridge.cpp') == '1f19beaf7cd34f4afead21376990ff5866fbc498b5be8635fdf0b987d6ca535d'
+            and digest(source / 'metax_provider/build_bridge.py') == '0c8151130af62c7f3d5fb1102bf893a86ac493b446682a67fa8c5ec925e576e2'
+            and digest(native.ROOT / 'agent_mvp/c500_bridge.py') == '5aa9bb56525bbdd6475efc6edcefa5ae35496b8372d27e4a7762f101b6432613',
+            'MetaX W4Execution bridge sources')
+    r34 = read_json(bridge / 'result.json')
+    require(r34['stage'] == 'bridge_link_only' and r34['device_run'] is False
+            and digest(bridge / 'result.json') == 'f8bfb46958f9fc75dc15d1255fe1c3cbc1e0ad265597e8f9db68c1de28e01106',
+            'MetaX W4Execution bridge record')
+    print('InfiniLM W4Execution bridge: link-only record and source digests match; no device result.')
     print('PASS: offline evidence replay only. No contest-device performance claim.')
 
 

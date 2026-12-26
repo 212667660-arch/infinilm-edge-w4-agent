@@ -1,0 +1,37 @@
+{
+  "stage": "bridge_link_only",
+  "device_run": false,
+  "source": "1f19beaf7cd34f4afead21376990ff5866fbc498b5be8635fdf0b987d6ca535d",
+  "library": "9bf0b21a79b4b756cb65dade0510cc79518eda7e6c96da8be5d1a55622f61072",
+  "smoke": {
+    "stage": "link_only",
+    "device_run": false,
+    "patch": "978f27ee67260063865d710595aacb0882ed81726030d21906389dd502a4feae",
+    "provider": "a55b05c4a454f71c74f5f5c1b3df3186cc67a3cf484117942e5f6c3766962832",
+    "smoke": "a7315ddb757174579c069e2bf53ce9ca04a059bfa24e88cc6cb72367291978c2",
+    "executable": "6a39d61bfe576d8600c50ee012e60bd77059aab0f7e05beee99999e330b258f9",
+    "abi": 1
+  },
+  "objects": {
+    "cache_clear_dispatch.o": "a380b339115d4731c379567563dab928d5dfdc54f418561645f71fd3dbce6e00",
+    "context_impl.o": "d3d59b9e8c459e25e0c1a2e08995cabcf3c49fccbcf4350e3107f75ad91c8cd2",
+    "copy.o": "91b42836fac5e2fbd8235532777c06aacaf02757039a61a68c7bf36aeb43efb9",
+    "device.o": "7081c7c926aad4d617f6138396abe3305e7569620468819ee70c4d408cc863f0",
+    "dtype.o": "0a6f1f7234da59cfe5e2b0b361a1f143c59ead0203220d939bb4ac911a3554fc",
+    "graph.o": "fddcfe170f16f96aac4157e76547a98d41e90239cfb7be926fe71289ed1eb9ed",
+    "host_range_profiler.o": "e999fd8e451b8f6692be3293a1e1e6f0feedba6a2b06133fe53ad795b9b5af38",
+    "memory.o": "e3b2cac1111cf6364f77fdde6eebc1edbbf8b1002ec32f8a289ee95c3851c122",
+    "op_trace.o": "35abd240b00bd2d61ba3c6ebe2d0640ccc952dcfbeda189b74d0350429646c2b",
+    "operator_call_instantiations_0.o": "f3cd837f5a17433287696086f8ebcad4e0a0faea356adf0f63ec119cd6d49b9c",
+    "reusable_memory_pool.o": "725bfd31ccea4badee95c930710376cd4a6a80d58b84c82e22ce3fa015687eac",
+    "runtime.o": "028d460467c660db4a4f022277c081322831e5d9843df9c9956390f809d61bcf",
+    "runtime_dispatch.o": "cd6b28f9c7ba4d0f28bb08bc471be145bdb92020a21713cb5005c5d3f300258f",
+    "tensor.o": "3f025728426f663e4d5eef1918b551fd2e372bbe9d1b8ce436a5651e58b95343",
+    "tuning.o": "81960855463a8e85eca77e497926034ffc8a095e667e2675978e3327797b918d",
+    "view.o": "cb7d8840769313feb5a3f7dd876611b093c3e6251bcda102c1ad8f6e2f9b25c4",
+    "w4_execution.o": "c8d26f152b90a9278c6851f5bd584a1b0910bc6f50f9dd7cd4f912e50638570e",
+    "w4_marlin_adapter.o": "0418dfe2af9522b1268afe2373f00c2a7a54c3c61793fe3d16e1950348bbb280",
+    "provider.o": "17dc11c4d712fd7e0c09f1598838dbf7115f25f2258639e005e4f00241590c7c",
+    "tensor_view.o": "8265d83cb703da58ff5eb6bf60c1f2b0bca670e7af54bb40f0fbc7e08d152693"
+  }
+}
